@@ -20,6 +20,11 @@ import {
 import api from "./services/api";
 import "./App.css";
 
+import Auth from "./Auth"; //Imports the authentication page (Login and Registration) into App.jsx. [by-23101024]
+
+
+import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx content into App.jsx / ((1. in short, allows App.jsx to display your Saved Searches page when someone visits the /saved-searches route)) [by-23101024]
+
 const emptyEducation = {
   institution: "",
   degree: "",
@@ -51,7 +56,7 @@ const emptyCV = {
   projects: [emptyProject],
 };
 
-function DashboardLayout() {
+function DashboardLayout({ user, onLogout }) { //updated to take user login/logout credentials [by-23101024]
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -78,13 +83,21 @@ function DashboardLayout() {
           <NavLink to="/gigs" className="nav-item">
             <Search size={18} /> Explore Gigs
           </NavLink>
+
+          {/*adding save search option to the dashboard on the leftside bar [by-23101024] */}
+          <NavLink to="/saved-searches" className="nav-item"> {/*Creates clickable navigation link & Specifies which page to open when clicked [by-23101024]*/}
+            <Save size={18} />Saved Searches {/*Saved Searches icon/text size=18 [by-23101024] */}
+          </NavLink>
         </nav>
 
-        <div className="sidebar-footer">
-          <div className="avatar">EA</div>
+        {/* Updated to Displays the logged-in user's name, role, and first initial in the sidebar, instead of hardcoded estiake prfile [by - 23101024]*/}
+        <div className="sidebar-footer"> {/*previously hardcoded estiak profile info in login, now updated to it add login so here we can display the login infos */}
+          <div className="avatar">
+            {user?.name?.charAt(0).toUpperCase()}
+          </div>
           <div>
-            <strong>Eshtiak Ahmad</strong>
-            <span>Student</span>
+            <strong>{user?.name}</strong>
+            <span>{user?.role}</span>
           </div>
         </div>
       </aside>
@@ -110,31 +123,37 @@ function DashboardLayout() {
             <button className="role-active">Student View</button>
             <button>SME View</button>
           </div>
-          <button className="profile-button">
-            <span className="avatar small">EA</span>
+          <button className="profile-button"  onClick={onLogout} title="Logout">
+
+            <span className="avatar small">
+               {user?.name?.charAt(0).toUpperCase()}
+            </span>
             <ChevronDown size={16} />
           </button>
         </header>
 
         <Routes>
-          <Route path="/" element={<Overview />} />
+          <Route path="/" element={<Overview user={user} />} /> {/* updated so dashbord gets current user info, instead of hardcoded user [by-23101024]} */}
           <Route path="/cv-builder" element={<CVBuilder />} />
           <Route path="/portfolio-sync" element={<Placeholder title="Portfolio Sync" />} />
           <Route path="/post-gig" element={<Placeholder title="Post a Gig" />} />
           <Route path="/gigs" element={<Placeholder title="Explore Gigs" />} />
+
+          <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
+
         </Routes>
       </main>
     </div>
   );
 }
 
-function Overview() {
+function Overview({ user }) { //updated to view loged in user profile [by-23101024]
   return (
     <div className="page">
       <div className="page-heading">
         <div>
           <p className="eyebrow">Student dashboard</p>
-          <h1>Welcome back, Eshtiak</h1>
+          <h1>Welcome back, {user?.name}</h1> {/* Updated to view username instead of hardcoded only estiak user */}
         </div>
       </div>
       <div className="overview-grid">
@@ -604,10 +623,36 @@ function CVBuilder() {
   );
 }
 
+// Updated to Manages user authentication, restores the logged-in session, handles logout, and displays either the dashboard or authentication page.
 export default function App() {
-  return (
+  const [user, setUser] = useState(() => { // Checks whether a user is already logged in by retrieving their JWT token and user information from localStorage.
+    const token = localStorage.getItem("token");
+
+    if (!token) return null;
+
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLogout = () => { // Removes the saved login credentials and logs the user out.
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+  };
+
+  return ( // Displays the dashboard if logged in; otherwise, displays the Login and Registration page.
     <BrowserRouter>
-      <DashboardLayout />
+      {user ? (
+        <DashboardLayout
+          user={user}
+          onLogout={handleLogout}
+        />
+      ) : (
+        <Auth onAuthenticated={setUser} />
+      )}
     </BrowserRouter>
   );
 }
