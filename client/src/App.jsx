@@ -25,6 +25,8 @@ import Auth from "./Auth"; //Imports the authentication page (Login and Registra
 
 import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx content into App.jsx / ((1. in short, allows App.jsx to display your Saved Searches page when someone visits the /saved-searches route)) [by-23101024]
 
+import GitHubPortfolio from "./GitHubPortfolio";  //Importing GitHubPortfolio.jsx for GitHub portfolio sync feature
+
 const emptyEducation = {
   institution: "",
   degree: "",
@@ -135,7 +137,7 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
         <Routes>
           <Route path="/" element={<Overview user={user} />} /> {/* updated so dashbord gets current user info, instead of hardcoded user [by-23101024]} */}
           <Route path="/cv-builder" element={<CVBuilder />} />
-          <Route path="/portfolio-sync" element={<Placeholder title="Portfolio Sync" />} />
+          <Route path="/portfolio-sync" element={<GitHubPortfolio />} />
           <Route path="/post-gig" element={<Placeholder title="Post a Gig" />} />
           <Route path="/gigs" element={<Placeholder title="Explore Gigs" />} />
 

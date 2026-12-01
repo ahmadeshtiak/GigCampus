@@ -13,6 +13,8 @@ const authRoutes = require("./routes/authRoutes"); //imports the authentication 
 
 const gigRoutes = require("./routes/gigRoutes");  // Imports the gig posting and searching routes [by - 23101024]
 
+const githubRoutes = require("./routes/githubRoutes");  // Imports the GitHub portfolio sync routes
+
 const app = express();
 
 app.use(cors());
@@ -29,6 +31,8 @@ app.use("/api/saved-searches", savedSearchRoutes); //Connect the routes to serve
 app.use("/api/auth", authRoutes); //connect imported authentication endpoints to the frontend so accessible
 
 app.use("/api/gigs", gigRoutes);  // Connects gig posting and searching endpoints to the server. [by -23101024]
+
+app.use("/api/github", githubRoutes);  // Connects GitHub portfolio sync endpoints to the server.
 
 app.get("/api/demo/student", async (_req, res) => {
   try {
