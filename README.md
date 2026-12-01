@@ -1,39 +1,86 @@
 # GigCampus
-University-to-B2B Micro-Consulting &amp; Outsourcing Platform
-Problem Identification & Clarification:
-University students in Bangladesh face a massive "experience gap," graduating with high CGPAs but lacking verifiable, practical skills, leading to high youth unemployment. Simultaneously, local Small and Medium Enterprises (SMEs) struggle to afford full-time digital marketing, software development, or data entry agencies. GigCampus bridges this gap by providing a localized, verified micro-gig and internship marketplace. It enables SMEs to outsource small projects to students, utilizing AI-assisted job scoping, automated escrow payments, and verifiable skill portfolios to build trust and solve the academic-to-industry gap. 
+
+A MERN monorepo for the CSE471 GigCampus project. This foundation includes the
+Module 1 Dynamic CV Builder feature and is prepared for the remaining team features.
+
+## Setup
+
+### 1. MongoDB
+
+Create a MongoDB Atlas M0 cluster, database user, and network access entry.
+In `server/.env`, set:
+
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/<database>?retryWrites=true&w=majority
+```
+
+Never commit `.env`.
+
+### 2. Backend
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+### 3. Frontend
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+## Feature ownership
+
+- Eshtiak: CV Builder and LanguageTool
+- Teammate: GitHub Portfolio Sync
+- Teammate: AI Job Description Enhancer
+- Mahadiul: Gig Search and alerts
+
+## API
+
+- `GET /api/health`
+- `GET /api/demo/student`
+- `GET /api/cv/:userId`
+- `POST /api/cv`
+- `POST /api/cv/grammar-check`
 
 
-Tech Stack: 
-● Language: JavaScript
-● Framework: React, Express, Node.js
-● Styling: TailwindCSS
-● Database: MongoDB
-● ORM: Mongoose
-● Deployment: Vercel
+## Saved Searches and Email Notifications
 
+Implemented by Mahadiul Hasan (Module 1, Feature 4).
 
-Functional requirements:
-Module 1:
-[23101106] Students can build a dynamic digital CV by entering their education, skills, and projects, which integrates an external AI Grammar and spelling check (e.g., LanguageTool API) before generating a downloadable profile.
-Students can sync their external developer or design portfolios automatically by linking their public repositories, fetching their top languages and commit history via an external API (e.g., GitHub REST API).
-SME employers can post micro-gigs or internships using an AI-assisted Job Description (JD) Enhancer, which converts plain text requirements into structured, professional job postings using an external AI API (e.g., OpenAI/Gemini).
-[23101024] - Students can search for gigs using filters or manually based on their qualification criteria (e.g., skill tags - python/react/javascript, job type - remote/on-site etc, experience level, minimum stipend etc) and as well as save their search criteria to receive automated alerts such as SMS/Email alerts when new matching gigs are posted, utilizing an EMAIL/SMS external API (e.g., Resend/Brevo/SendGrid etc).
+Students can create, view, update and delete saved searches based on keywords, skills, job type, work mode, experience level, minimum stipend and location.
 
+Students can also enable or disable email alerts for individual saved searches. When a newly created gig matches an active saved search with email alerts enabled, the system sends a notification through the Resend Email API.
 
-Module 2:
-Students have an Application Kanban Board dashboard to track the real-time status of all their gig applications (Applied, Shortlisted, Interviewing, Hired, Rejected).
-The system features an ATS (Applicant Tracking System) matching algorithm that automatically compares a student's profile tags with the employer's job requirements, assigning a percentage-based "Match Score" to rank applicants.
-SME employers possess an ATS Candidate Dashboard to filter applicants by major, match score, and past ratings, allowing them to drag and drop candidates through hiring stages.
-Employers can create structured project milestones (e.g., "Draft 1", "Final Code") for hired students, providing a dedicated interface for students to upload their task files directly to specific milestones for employer review.
+### Saved Search API
 
-Module 3:
-The platform integrates a Plagiarism and AI-Code Scanner for student submissions, automatically scanning uploaded text/code files to ensure authenticity before the employer reviews them, utilizing an external API (e.g., Copyleaks).
-Upon successful completion of a gig or internship, the system automatically overlays the student's name, SME name, and dates onto a dynamic completion certificate image using an external API (e.g., Cloudinary).
-Employers must fund a Gig Budget Escrow before a student begins work. The platform locks the stipend securely using an external payment gateway (e.g., SSLCommerz, Stripe, or bKash).
-The system features a Milestone Auto-Release and platform wallet; when an employer approves a submitted task, funds are automatically transferred from escrow to the student's withdrawable wallet, deducting the platform commission.
-Both parties must complete a Two-Way Rating and Review form (1-5 stars) after a project concludes. These ratings aggregate into a public "Trust Score" visible on both the student's CV and the employer's company page.
-The system automates digital invoicing, generating downloadable, compliant B2B tax receipts for the SME's accounting and a finalized earnings ledger for the student upon payment release.
-The platform features a public University Talent Analytics Leaderboard, gamifying the ecosystem by ranking Bangladeshi universities based on the total earnings and average ratings of their active students.
-Employers and hired students can utilize a real-time, in-browser chat workspace with file attachment capabilities for project communication, eliminating the need for external messaging apps.
-Common Workflows: Dual-role registration and login (email, phone OTP, Google OAuth), role management (Student vs. Employer), profile management, basic identity verification (uploading University ID or Trade License), and admin activities (user banning, manual dispute handling, and viewing platform transaction analytics).
+All endpoints require JWT authentication.
+
+- `POST /api/saved-searches` - Create a saved search
+- `GET /api/saved-searches` - Retrieve saved searches
+- `PUT /api/saved-searches/:id` - Update a saved search
+- `DELETE /api/saved-searches/:id` - Delete a saved search
+
+### Gig Posting API
+
+Authenticated employers can create new gig opportunities.
+
+- `POST /api/gigs` - Create a new gig
+
+### Email Configuration
+
+Add the following variables to `server/.env`:
+
+```env
+RESEND_API_KEY=your_resend_api_key
+EMAIL_FROM=your_resend_sender_address
+```
+
+Keep API keys and credentials private. Never commit `.env` to GitHub.
