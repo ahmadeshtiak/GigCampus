@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
 import {
   BriefcaseBusiness,
@@ -23,8 +23,9 @@ import "./App.css";
 import Auth from "./Auth"; //Imports the authentication page (Login and Registration) into App.jsx. [by-23101024]
 
 
-import EmployerApp from "./features/gigs/EmployerApp"; // Feature 3: employer gig posting + AI Job Description Enhancer
 import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx content into App.jsx / ((1. in short, allows App.jsx to display your Saved Searches page when someone visits the /saved-searches route)) [by-23101024]
+
+import GitHubPortfolio from "./GitHubPortfolio";  //Importing GitHubPortfolio.jsx for GitHub portfolio sync feature
 
 const emptyEducation = {
   institution: "",
@@ -136,8 +137,8 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
         <Routes>
           <Route path="/" element={<Overview user={user} />} /> {/* updated so dashbord gets current user info, instead of hardcoded user [by-23101024]} */}
           <Route path="/cv-builder" element={<CVBuilder />} />
-          <Route path="/portfolio-sync" element={<Placeholder title="Portfolio Sync" />} />
-          <Route path="/post-gig" element={<Navigate to="/employer/jobs/new" replace />} /> {/* Feature 3 lives under /employer */}
+          <Route path="/portfolio-sync" element={<GitHubPortfolio />} />
+          <Route path="/post-gig" element={<Placeholder title="Post a Gig" />} />
           <Route path="/gigs" element={<Placeholder title="Explore Gigs" />} />
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
@@ -647,16 +648,10 @@ export default function App() {
   return ( // Displays the dashboard if logged in; otherwise, displays the Login and Registration page.
     <BrowserRouter>
       {user ? (
-        <Routes>
-          {/* Feature 3: employer area (Figma layout) */}
-          <Route path="/employer/*" element={<EmployerApp user={user} onLogout={handleLogout} />} />
-          {/* Employers land on their postings instead of the student dashboard */}
-          {user.role === "employer" && <Route path="/" element={<Navigate to="/employer/jobs" replace />} />}
-          <Route
-            path="/*"
-            element={<DashboardLayout user={user} onLogout={handleLogout} />}
-          />
-        </Routes>
+        <DashboardLayout
+          user={user}
+          onLogout={handleLogout}
+        />
       ) : (
         <Auth onAuthenticated={setUser} />
       )}
