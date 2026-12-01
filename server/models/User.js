@@ -33,6 +33,37 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "BRAC University",
     },
+
+    githubProfile: {
+      username: String,
+      token: String,
+      repositories: [
+        {
+          name: String,
+          description: String,
+          url: String,
+          language: String,
+          stars: Number,
+          forks: Number,
+          createdAt: Date,
+          updatedAt: Date,
+        },
+      ],
+      topLanguages: [
+        {
+          language: String,
+          count: Number,
+        },
+      ],
+      commitHistory: [
+        {
+          repo: String,
+          message: String,
+          date: Date,
+        },
+      ],
+      lastSyncedAt: Date,
+    },
   },
   { timestamps: true }
 );
