@@ -7,6 +7,12 @@ const User = require("./models/User");
 const CV = require("./models/CV");
 const cvRoutes = require("./routes/cvRoutes");
 
+const savedSearchRoutes = require("./routes/savedSearchRoutes"); //Connecting the routes to server.js(savedSearchRoutes.js) / (1. in short, basically importing the endpoint connection of server/server.js to server.js))) [by -23101024]
+
+const authRoutes = require("./routes/authRoutes"); //imports the authentication endpoints i.e., import registration and login routes for user login id
+
+const gigRoutes = require("./routes/gigRoutes");  // Imports the gig posting and searching routes [by - 23101024]
+
 const app = express();
 
 app.use(cors());
@@ -17,6 +23,12 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/cv", cvRoutes);
+
+app.use("/api/saved-searches", savedSearchRoutes); //Connect the routes to server.js (server/server.js) / [2. in short, basically connecting the endpoints of server/server.js to server.js after importing endpoints of server/server.js to server.js in the code line "const savedSearchRoutes = require("./routes/savedSearchRoutes");")) [by -23101024]
+
+app.use("/api/auth", authRoutes); //connect imported authentication endpoints to the frontend so accessible
+
+app.use("/api/gigs", gigRoutes);  // Connects gig posting and searching endpoints to the server. [by -23101024]
 
 app.get("/api/demo/student", async (_req, res) => {
   try {
