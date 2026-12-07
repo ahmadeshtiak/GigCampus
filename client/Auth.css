@@ -93,3 +93,17 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+.auth-card select {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #e2e5ec;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  font: inherit;
+}
+
+.auth-card select:focus {
+  border-color: #4f46e5;
+}

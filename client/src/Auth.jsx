@@ -5,6 +5,7 @@ import "../Auth.css"; //Imports the authentication page styling from the client 
 export default function Auth({ onAuthenticated }) {
   const [isLogin, setIsLogin] = useState(true);
   const [name, setName] = useState("");
+  const [role, setRole] = useState("student"); // students or employers (SMEs); employers can post gigs
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -20,7 +21,7 @@ export default function Auth({ onAuthenticated }) {
       const endpoint = isLogin ? "/auth/login" : "/auth/register";
 
       const response = await api.post(endpoint, {
-        ...(isLogin ? {} : { name }),
+        ...(isLogin ? {} : { name, role }),
         email,
         password,
       });
@@ -65,6 +66,16 @@ export default function Auth({ onAuthenticated }) {
                 placeholder="Enter your name"
                 required
               />
+            </label>
+          )}
+
+          {!isLogin && (
+            <label>
+              I am a
+              <select value={role} onChange={(e) => setRole(e.target.value)}>
+                <option value="student">Student</option>
+                <option value="employer">Employer (SME)</option>
+              </select>
             </label>
           )}
 

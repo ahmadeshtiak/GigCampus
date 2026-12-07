@@ -36,7 +36,6 @@ const userSchema = new mongoose.Schema(
 
     githubProfile: {
       username: String,
-      token: String,
       repositories: [
         {
           name: String,

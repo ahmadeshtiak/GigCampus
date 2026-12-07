@@ -854,13 +854,12 @@
   }
 }
 
-/* GitHub Portfolio Styles */
 .card {
-  background: #fff;
-  border-radius: 12px;
+  margin-bottom: 24px;
   padding: 24px;
   border: 1px solid var(--line);
-  margin-bottom: 24px;
+  border-radius: 12px;
+  background: #fff;
 }
 
 .card-header {
@@ -872,14 +871,14 @@
 }
 
 .card-header h2 {
+  color: var(--ink);
   font-size: 20px;
   font-weight: 700;
-  color: var(--ink);
 }
 
 .card-description {
-  color: var(--muted);
   margin-bottom: 20px;
+  color: var(--muted);
   line-height: 1.5;
 }
 
@@ -892,28 +891,28 @@
 
 .language-bar {
   display: grid;
-  grid-template-columns: 120px 1fr 60px;
+  grid-template-columns: 120px minmax(0, 1fr) 60px;
   align-items: center;
   gap: 12px;
 }
 
 .bar-container {
   height: 8px;
-  background: var(--line);
-  border-radius: 4px;
   overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
 }
 
 .bar-fill {
   height: 100%;
-  background: var(--primary);
   border-radius: 4px;
+  background: var(--primary);
   transition: width 0.3s ease;
 }
 
 .repo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -921,16 +920,16 @@
 .repo-card {
   display: block;
   padding: 16px;
-  background: var(--canvas);
   border-radius: 8px;
-  text-decoration: none;
+  background: var(--canvas);
   color: var(--ink);
-  transition: all 0.2s ease;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .repo-card:hover {
-  background: #f0f0ff;
   transform: translateY(-2px);
+  background: #f0f0ff;
 }
 
 .repo-header {
@@ -947,25 +946,25 @@
 }
 
 .language-tag {
-  font-size: 11px;
   padding: 2px 8px;
+  border-radius: 12px;
   background: var(--primary);
   color: #fff;
-  border-radius: 12px;
+  font-size: 11px;
 }
 
 .repo-card p {
-  font-size: 13px;
-  color: var(--muted);
   margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1.4;
 }
 
 .repo-stats {
   display: flex;
   gap: 16px;
-  font-size: 12px;
   color: var(--muted);
+  font-size: 12px;
 }
 
 .commit-list {
@@ -976,28 +975,28 @@
 
 .commit-item {
   padding: 12px;
-  background: var(--canvas);
   border-radius: 8px;
+  background: var(--canvas);
 }
 
 .commit-repo {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
   display: block;
   margin-bottom: 4px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .commit-message {
-  font-size: 13px;
-  color: var(--ink);
   margin: 4px 0;
+  color: var(--ink);
+  font-size: 13px;
   line-height: 1.4;
 }
 
 .commit-date {
-  font-size: 11px;
   color: var(--muted);
+  font-size: 11px;
 }
 
 .spin {
@@ -1008,7 +1007,16 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .language-bar {
+    grid-template-columns: 80px minmax(0, 1fr) 52px;
+    gap: 8px;
+    font-size: 12px;
   }
 }
