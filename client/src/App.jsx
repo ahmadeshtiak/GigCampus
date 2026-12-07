@@ -8,6 +8,7 @@ import {
   CodeXml,
   Download,
   LayoutDashboard,
+  ListChecks,
   Menu,
   Plus,
   Save,
@@ -21,11 +22,13 @@ import api from "./services/api";
 import "./App.css";
 
 import Auth from "./Auth"; //Imports the authentication page (Login and Registration) into App.jsx. [by-23101024]
+import LandingPage from "./LandingPage";
 
 
 import EmployerApp from "./features/gigs/EmployerApp"; // Feature 3: employer gig posting + AI Job Description Enhancer
 import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx content into App.jsx / ((1. in short, allows App.jsx to display your Saved Searches page when someone visits the /saved-searches route)) [by-23101024]
 import GitHubPortfolio from "./GitHubPortfolio";
+import { ApplicationBoard, ExploreGigs } from "./features/applications/Applications";
 
 const emptyEducation = {
   institution: "",
@@ -85,6 +88,9 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
           <NavLink to="/gigs" className="nav-item">
             <Search size={18} /> Explore Gigs
           </NavLink>
+          <NavLink to="/applications" className="nav-item">
+            <ListChecks size={18} /> My Applications
+          </NavLink>
 
           {/*adding save search option to the dashboard on the leftside bar [by-23101024] */}
           <NavLink to="/saved-searches" className="nav-item"> {/*Creates clickable navigation link & Specifies which page to open when clicked [by-23101024]*/}
@@ -139,7 +145,8 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
           <Route path="/cv-builder" element={<CVBuilder />} />
           <Route path="/portfolio-sync" element={<GitHubPortfolio />} />
           <Route path="/post-gig" element={<Navigate to="/employer/jobs/new" replace />} /> {/* Feature 3 lives under /employer */}
-          <Route path="/gigs" element={<Placeholder title="Explore Gigs" />} />
+          <Route path="/gigs" element={<ExploreGigs />} />
+          <Route path="/applications" element={<ApplicationBoard />} />
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
 
@@ -166,25 +173,20 @@ function Overview({ user }) { //updated to view loged in user profile [by-231010
             <p>Create a polished profile for employers.</p>
           </div>
         </NavLink>
-        <div className="overview-card muted-card">
+        <NavLink className="overview-card" to="/applications">
+          <span className="card-icon indigo"><ListChecks size={20} /></span>
+          <div>
+            <h2>Track your applications</h2>
+            <p>See every gig application and its latest status.</p>
+          </div>
+        </NavLink>
+        <NavLink className="overview-card" to="/gigs">
           <span className="card-icon emerald"><BriefcaseBusiness size={20} /></span>
           <div>
             <h2>Explore opportunities</h2>
-            <p>Search tools will appear in the next module.</p>
+            <p>Find open gigs and apply to your next opportunity.</p>
           </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Placeholder({ title }) {
-  return (
-    <div className="page">
-      <div className="placeholder">
-        <span className="card-icon indigo"><Sparkles size={22} /></span>
-        <h1>{title}</h1>
-        <p>This feature is ready for its assigned teammate to implement.</p>
+        </NavLink>
       </div>
     </div>
   );
@@ -659,7 +661,12 @@ export default function App() {
           />
         </Routes>
       ) : (
-        <Auth onAuthenticated={setUser} />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Auth onAuthenticated={setUser} initialMode="login" />} />
+          <Route path="/register" element={<Auth onAuthenticated={setUser} initialMode="register" />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       )}
     </BrowserRouter>
   );

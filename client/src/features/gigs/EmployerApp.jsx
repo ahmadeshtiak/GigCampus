@@ -2,6 +2,7 @@ import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { Building2, LayoutDashboard, ListChecks, LogOut, Plus, Users } from "lucide-react";
 import PostJobFlow from "./PostJobFlow";
 import MyJobPostings from "./MyJobPostings";
+import { EmployerApplications } from "../applications/Applications";
 import "./gigs.css";
 
 const NAV = [
@@ -99,7 +100,7 @@ export default function EmployerApp({ user, onLogout }) {
         <Route path="dashboard" element={<Placeholder title="Dashboard" note="Coming soon." />} />
         <Route path="jobs" element={<MyJobPostings />} />
         <Route path="jobs/new" element={<PostJobFlow />} />
-        <Route path="applications" element={<Placeholder title="Applications" note="Applications arrive with Module 2 (ATS dashboard)." />} />
+        <Route path="applications" element={<EmployerApplications />} />
         <Route path="company" element={<Placeholder title="Company Profile" note="Coming soon." />} />
         <Route path="*" element={<Navigate to="jobs" replace />} />
       </Route>

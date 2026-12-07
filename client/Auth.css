@@ -1,10 +1,25 @@
 .auth-page {
+  position: relative;
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 20px;
   background: #f6f7fb;
+}
+
+.auth-back {
+  position: absolute;
+  top: 22px;
+  left: max(22px, calc((100% - 980px) / 2));
+  color: #6f7890;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.auth-back:hover {
+  color: #4f46e5;
 }
 
 .auth-card {

@@ -13,6 +13,7 @@ const authRoutes = require("./routes/authRoutes"); //imports the authentication 
 
 const gigRoutes = require("./routes/gigRoutes");  // Imports the gig posting and searching routes [by - 23101024]
 const githubRoutes = require("./routes/githubRoutes");
+const applicationRoutes = require("./routes/applicationRoutes");
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use("/api/auth", authRoutes); //connect imported authentication endpoints to
 
 app.use("/api/gigs", gigRoutes);  // Connects gig posting and searching endpoints to the server. [by -23101024]
 app.use("/api/github", githubRoutes);
+app.use("/api/applications", applicationRoutes);
 
 app.get("/api/demo/student", async (_req, res) => {
   try {

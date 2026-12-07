@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import api from "./services/api";
 import "../Auth.css"; //Imports the authentication page styling from the client root directory [by -23101024]
 
-export default function Auth({ onAuthenticated }) {
-  const [isLogin, setIsLogin] = useState(true);
+export default function Auth({ onAuthenticated, initialMode = "login" }) {
+  const [isLogin, setIsLogin] = useState(initialMode === "login");
   const [name, setName] = useState("");
   const [role, setRole] = useState("student"); // students or employers (SMEs); employers can post gigs
   const [email, setEmail] = useState("");
@@ -44,6 +45,7 @@ export default function Auth({ onAuthenticated }) {
 
   return (
     <div className="auth-page">
+      <Link to="/" className="auth-back">← Back to GigCampus</Link>
       <div className="auth-card">
         <h1>GigCampus</h1>
 
