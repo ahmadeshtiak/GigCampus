@@ -142,7 +142,8 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
 
         <Routes>
           <Route path="/" element={<Overview user={user} />} /> {/* updated so dashbord gets current user info, instead of hardcoded user [by-23101024]} */}
-          <Route path="/cv-builder" element={<CVBuilder />} />
+          {/* Module 2 / Feature 2: Pass the authenticated student to CV Builder for ATS profile matching. */}
+          <Route path="/cv-builder" element={<CVBuilder user={user} />} />
           <Route path="/portfolio-sync" element={<GitHubPortfolio />} />
           <Route path="/post-gig" element={<Navigate to="/employer/jobs/new" replace />} /> {/* Feature 3 lives under /employer */}
           <Route path="/gigs" element={<ExploreGigs />} />
@@ -192,7 +193,7 @@ function Overview({ user }) { //updated to view loged in user profile [by-231010
   );
 }
 
-function CVBuilder() {
+function CVBuilder({ user }) { // Module 2 / Feature 2: receives the authenticated student account.
   const [cv, setCV] = useState(structuredClone(emptyCV));
   const [userId, setUserId] = useState("");
   const [skillInput, setSkillInput] = useState("");
@@ -201,13 +202,20 @@ function CVBuilder() {
   const [checking, setChecking] = useState(false);
   const previewRef = useRef(null);
 
+  // ---- Module 2 / Feature 2: Load the CV for the authenticated student ----
   useEffect(() => {
     const initialize = async () => {
       try {
-        const userResponse = await api.get("/demo/student");
-        setUserId(userResponse.data._id);
+        // Authenticated users are returned by Auth.jsx with an `id` property.
+        // Use this same ID when loading/saving the CV so ATS can find it later.
+        if (!user?.id) {
+          setStatus("Please log in to load your CV.");
+          return;
+        }
 
-        const cvResponse = await api.get(`/cv/${userResponse.data._id}`);
+        setUserId(user.id);
+
+        const cvResponse = await api.get(`/cv/${user.id}`);
         if (cvResponse.data) {
           setCV({
             personalInfo: {
@@ -223,13 +231,15 @@ function CVBuilder() {
               : [structuredClone(emptyProject)],
           });
         }
-      } catch {
-        setStatus("Connect MongoDB to enable saving.");
+      } catch (error) {
+        console.error("CV loading failed:", error);
+        setStatus("Could not load your CV.");
       }
     };
 
     initialize();
-  }, []);
+  }, [user?.id]);
+  // ---- End of Module 2 / Feature 2 addition ----
 
   const setPersonalInfo = (field, value) => {
     setCV((current) => ({
