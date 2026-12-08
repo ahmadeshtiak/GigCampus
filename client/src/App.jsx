@@ -29,6 +29,7 @@ import EmployerApp from "./features/gigs/EmployerApp"; // Feature 3: employer gi
 import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx content into App.jsx / ((1. in short, allows App.jsx to display your Saved Searches page when someone visits the /saved-searches route)) [by-23101024]
 import GitHubPortfolio from "./GitHubPortfolio";
 import { ApplicationBoard, ExploreGigs } from "./features/applications/Applications";
+import { Milestones } from "./features/milestones/Milestones";
 
 const emptyEducation = {
   institution: "",
@@ -91,6 +92,9 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
           <NavLink to="/applications" className="nav-item">
             <ListChecks size={18} /> My Applications
           </NavLink>
+          <NavLink to="/milestones" className="nav-item">
+            <Check size={18} /> Milestones
+          </NavLink>
 
           {/*adding save search option to the dashboard on the leftside bar [by-23101024] */}
           <NavLink to="/saved-searches" className="nav-item"> {/*Creates clickable navigation link & Specifies which page to open when clicked [by-23101024]*/}
@@ -147,6 +151,7 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
           <Route path="/post-gig" element={<Navigate to="/employer/jobs/new" replace />} /> {/* Feature 3 lives under /employer */}
           <Route path="/gigs" element={<ExploreGigs />} />
           <Route path="/applications" element={<ApplicationBoard />} />
+          <Route path="/milestones" element={<Milestones user={user} />} />
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
 
