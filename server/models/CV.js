@@ -4,6 +4,8 @@ const educationSchema = new mongoose.Schema(
   {
     institution: String,
     degree: String,
+    // MODULE 2 / FEATURE 3: Employers filter applicants by major.
+    major: String,
     cgpa: String,
     startYear: String,
     endYear: String,

@@ -65,6 +65,16 @@ const applicationSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
+    // ---- Module 2 / Feature 3: Employer dashboard ----
+
+    // The employer's rating of this candidate after the work is done (hired applications only).
+    // Other employers see only the candidate's average across these ratings, never the comment.
+    rating: {
+      score: { type: Number, min: 1, max: 5, default: null },
+      comment: { type: String, trim: true, maxlength: 500, default: "" },
+      ratedAt: { type: Date, default: null },
+    },
   },
   { timestamps: true }
 );

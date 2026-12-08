@@ -33,6 +33,7 @@ import { ApplicationBoard, ExploreGigs } from "./features/applications/Applicati
 const emptyEducation = {
   institution: "",
   degree: "",
+  major: "",
   cgpa: "",
   startYear: "",
   endYear: "",
@@ -472,6 +473,10 @@ function CVBuilder({ user }) { // Module 2 / Feature 2: receives the authenticat
                   </label>
                   <label>Degree
                     <input value={item.degree} onChange={(e) => setEducation(index, "degree", e.target.value)} placeholder="BSc in Computer Science" />
+                  </label>
+                  {/* MODULE 2 / FEATURE 3: Employers can filter applicants by this field. */}
+                  <label>Major
+                    <input value={item.major || ""} onChange={(e) => setEducation(index, "major", e.target.value)} placeholder="Computer Science" />
                   </label>
                   <label>CGPA
                     <input value={item.cgpa} onChange={(e) => setEducation(index, "cgpa", e.target.value)} placeholder="3.80" />

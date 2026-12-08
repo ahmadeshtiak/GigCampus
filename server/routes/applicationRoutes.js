@@ -9,6 +9,7 @@ const {
   getEmployerApplications,
   recalculateApplicationMatch,
   updateApplicationStatus,
+  rateApplication,
 } = require("../controllers/applicationController");
 
 const router = express.Router();
@@ -26,6 +27,9 @@ router.get("/", requireStudent, getStudentApplications);
 router.post("/", requireStudent, createApplication);
 // MODULE 2 / FEATURE 1: Employers update the status that students see in their board.
 router.patch("/:id/status", requireEmployer, updateApplicationStatus);
+
+// MODULE 2 / FEATURE 3: Employers rate hired candidates; averages feed the dashboard "past ratings" filter.
+router.put("/:id/rating", requireEmployer, rateApplication);
 
 router.use(errorHandler);
 

@@ -8,6 +8,10 @@ const CV = require("../models/CV");
 const { calculateMatch } = require("../services/atsMatchingService");
 // ---- End of Feature 2 imports ----
 
+// ---- Module 2 / Feature 3: Employer dashboard ----
+const { majorFromEducation, pastRatingFor } = require("../utils/applicantInsights");
+// ---- End of Feature 3 imports ----
+
 const asyncHandler = require("../utils/asyncHandler");
 const HttpError = require("../utils/httpError");
 
@@ -132,7 +136,25 @@ const getEmployerApplications = asyncHandler(async (req, res) => {
 
     .lean();
 
-  res.json({ applications });
+  // ---- Module 2 / Feature 3: Add each applicant's major and past rating for the dashboard filters. ----
+  // Two batched queries for all applicants (not one query per card).
+  const studentIds = [...new Set(applications.map((item) => String(item.studentId?._id || "")).filter(Boolean))];
+  const [cvs, ratedRows] = await Promise.all([
+    CV.find({ userId: { $in: studentIds } }).select("userId education").lean(),
+    Application.find({ studentId: { $in: studentIds }, "rating.score": { $gte: 1 } })
+      .select("studentId rating.score")
+      .lean(),
+  ]);
+  const majorByStudent = new Map(cvs.map((cv) => [String(cv.userId), majorFromEducation(cv.education)]));
+
+  const enriched = applications.map((item) => ({
+    ...item,
+    major: majorByStudent.get(String(item.studentId?._id)) || "",
+    pastRating: pastRatingFor(item, ratedRows),
+  }));
+  // ---- End of Feature 3 addition ----
+
+  res.json({ applications: enriched });
 });
 
 // MODULE 2 / FEATURE 2: Recalculate an existing application's ATS match.
@@ -229,10 +251,39 @@ const updateApplicationStatus = asyncHandler(async (req, res) => {
   res.json({ application });
 });
 
+// MODULE 2 / FEATURE 3: Let an employer rate a candidate they hired (1-5). Other employers later
+// see only the candidate's average on their dashboard filters.
+const rateApplication = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const score = req.body?.score;
+  const comment = typeof req.body?.comment === "string" ? req.body.comment.trim().slice(0, 500) : "";
+
+  if (!mongoose.isValidObjectId(id)) throw new HttpError(400, "Invalid application id.");
+  if (!Number.isInteger(score) || score < 1 || score > 5) {
+    throw new HttpError(400, "Rating must be a whole number from 1 to 5.");
+  }
+
+  const application = await Application.findById(id);
+  if (!application) throw new HttpError(404, "Application not found.");
+
+  const gig = await Gig.findOne({ _id: application.gigId, employerId: req.user.userId }).select("_id");
+  if (!gig) throw new HttpError(404, "Application not found.");
+
+  if (application.status !== "Hired") {
+    throw new HttpError(409, "You can rate a candidate once they are marked as Hired.");
+  }
+
+  application.rating = { score, comment, ratedAt: new Date() };
+  await application.save();
+
+  res.json({ application: { _id: application._id, rating: application.rating } });
+});
+
 module.exports = {
   getStudentApplications,
   createApplication,
   getEmployerApplications,
   recalculateApplicationMatch,
   updateApplicationStatus,
+  rateApplication,
 };
