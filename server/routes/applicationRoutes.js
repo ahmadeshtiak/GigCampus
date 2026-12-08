@@ -1,0 +1,32 @@
+const express = require("express");
+const authMiddleware = require("../middleware/authMiddleware");
+const { requireEmployer } = require("../middleware/requireEmployer");
+const { requireStudent } = require("../middleware/requireStudent");
+const { errorHandler } = require("../middleware/errorHandler");
+const {
+  getStudentApplications,
+  createApplication,
+  getEmployerApplications,
+  recalculateApplicationMatch,
+  updateApplicationStatus,
+} = require("../controllers/applicationController");
+
+const router = express.Router();
+
+router.use(authMiddleware);
+
+// MODULE 2 / FEATURE 1: Return applicants for gigs owned by the signed-in employer.
+router.get("/employer", requireEmployer, getEmployerApplications);
+
+// MODULE 2 / FEATURE 2: Allow employers to recalculate an applicant's ATS match.
+router.post("/:id/recalculate-match", requireEmployer, recalculateApplicationMatch);
+
+// MODULE 2 / FEATURE 1: Student endpoints power application submission and the student board.
+router.get("/", requireStudent, getStudentApplications);
+router.post("/", requireStudent, createApplication);
+// MODULE 2 / FEATURE 1: Employers update the status that students see in their board.
+router.patch("/:id/status", requireEmployer, updateApplicationStatus);
+
+router.use(errorHandler);
+
+module.exports = router;

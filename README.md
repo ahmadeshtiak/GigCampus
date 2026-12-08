@@ -50,6 +50,15 @@ Open `http://localhost:5173`.
 - `POST /api/cv`
 - `POST /api/cv/grammar-check`
 
+## GitHub Portfolio Sync
+
+Students can link a GitHub username using a personal access token to sync
+repositories, top languages, and recent commits. The token is used only for the
+sync request and is not stored. All endpoints require JWT authentication.
+
+- `POST /api/github/sync` - Sync a profile (`username` and `token` in the body)
+- `GET /api/github/profile` - Retrieve the current user's synced profile
+- `DELETE /api/github/unlink` - Remove the linked profile
 
 ## Saved Searches and Email Notifications
 

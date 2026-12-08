@@ -4,7 +4,6 @@ const GITHUB_API_BASE = "https://api.github.com";
 
 class GitHubService {
   constructor(token) {
-    this.token = token;
     this.headers = {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github.v3+json",
@@ -13,10 +12,9 @@ class GitHubService {
 
   async getUserProfile(username) {
     try {
-      const response = await axios.get(
-        `${GITHUB_API_BASE}/users/${username}`,
-        { headers: this.headers }
-      );
+      const response = await axios.get(`${GITHUB_API_BASE}/users/${encodeURIComponent(username)}`, {
+        headers: this.headers,
+      });
       return response.data;
     } catch (error) {
       throw new Error(
@@ -28,7 +26,7 @@ class GitHubService {
   async getUserRepositories(username) {
     try {
       const response = await axios.get(
-        `${GITHUB_API_BASE}/users/${username}/repos?sort=updated&per_page=100`,
+        `${GITHUB_API_BASE}/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`,
         { headers: this.headers }
       );
       return response.data.map((repo) => ({
@@ -51,7 +49,7 @@ class GitHubService {
   async getRepositoryLanguages(username, repoName) {
     try {
       const response = await axios.get(
-        `${GITHUB_API_BASE}/repos/${username}/${repoName}/languages`,
+        `${GITHUB_API_BASE}/repos/${encodeURIComponent(username)}/${encodeURIComponent(repoName)}/languages`,
         { headers: this.headers }
       );
       return response.data;
@@ -67,7 +65,7 @@ class GitHubService {
   async getUserCommitHistory(username, repoName, limit = 10) {
     try {
       const response = await axios.get(
-        `${GITHUB_API_BASE}/repos/${username}/${repoName}/commits?per_page=${limit}`,
+        `${GITHUB_API_BASE}/repos/${encodeURIComponent(username)}/${encodeURIComponent(repoName)}/commits?per_page=${limit}`,
         { headers: this.headers }
       );
       return response.data.map((commit) => ({
@@ -101,27 +99,22 @@ class GitHubService {
 
   async syncGitHubProfile(username, token) {
     const service = new GitHubService(token);
-
-    const profile = await service.getUserProfile(username);
+    await service.getUserProfile(username);
     const repositories = await service.getUserRepositories(username);
     const topLanguages = await service.aggregateLanguages(repositories);
-
     const commitHistory = [];
-    const topRepos = repositories.slice(0, 5);
 
-    for (const repo of topRepos) {
-      const commits = await service.getUserCommitHistory(username, repo.name, 5);
-      commitHistory.push(...commits);
+    for (const repo of repositories.slice(0, 5)) {
+      commitHistory.push(...await service.getUserCommitHistory(username, repo.name, 5));
     }
 
     commitHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
-    commitHistory.length = Math.min(commitHistory.length, 20);
 
     return {
       username,
       repositories,
       topLanguages,
-      commitHistory,
+      commitHistory: commitHistory.slice(0, 20),
       lastSyncedAt: new Date(),
     };
   }

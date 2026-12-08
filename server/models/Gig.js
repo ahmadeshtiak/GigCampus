@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const E = require("../constants/gigEnums");
 
 // Defines the structure of gig information that will be stored in MongoDB [by -23101024]
 const gigSchema = new mongoose.Schema(
@@ -58,6 +59,34 @@ const gigSchema = new mongoose.Schema(
       default: "",
     },
 
+    // ---- Added by Feature 3 (gig posting + AI Job Description Enhancer). All optional, so existing gigs stay valid. ----
+
+    // Company name shown on the posting and in alert emails.
+    companyName: { type: String, trim: true, maxlength: 120 },
+
+    // One-sentence summary for search result cards (written by the AI enhancer, editable by the employer).
+    shortDescription: { type: String, trim: true, maxlength: 300 },
+
+    category: { type: String, enum: E.CATEGORIES },
+
+    tags: { type: [String], default: [] },
+
+    // Fixed gigs use stipend + paymentPeriod. Negotiable / Unpaid gigs store stipend 0 (see utils/gigRules.js).
+    compensationType: { type: String, enum: E.COMPENSATION_TYPES, default: "Fixed" },
+
+    paymentPeriod: { type: String, enum: E.PAYMENT_PERIODS },
+
+    currency: { type: String, default: "BDT", uppercase: true, trim: true, minlength: 3, maxlength: 3 },
+
+    duration: { type: String, trim: true, maxlength: 60 },
+
+    vacancies: { type: Number, default: 1, min: 1, max: 1000 },
+
+    applicationDeadline: { type: Date },
+
+    // Set once, when the gig first becomes "open".
+    publishedAt: { type: Date, default: null },
+
     // Connects the gig to the employer who posted it.
     employerId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -68,7 +97,9 @@ const gigSchema = new mongoose.Schema(
     // Determines whether the gig is currently available for students.
     status: {
       type: String,
-      enum: ["open", "closed"],
+      // "open" and "closed" were the original values; Feature 3 adds draft / paused / filled.
+      // Feature 4 only ever searches status "open", so drafts and paused gigs are invisible to students.
+      enum: E.GIG_STATUSES,
       default: "open",
     },
   },
@@ -79,5 +110,8 @@ const gigSchema = new mongoose.Schema(
 
 // Helps retrieve available gigs efficiently when students search for opportunities.
 gigSchema.index({ status: 1, createdAt: -1 });
+
+// Employer dashboard (Feature 3): "my postings", newest first.
+gigSchema.index({ employerId: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Gig", gigSchema);

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
 import {
   BriefcaseBusiness,
   Check,
   ChevronDown,
+  CodeXml,
   Download,
-  GraduationCap,
   LayoutDashboard,
+  ListChecks,
   Menu,
   Plus,
   Save,
@@ -21,11 +22,13 @@ import api from "./services/api";
 import "./App.css";
 
 import Auth from "./Auth"; //Imports the authentication page (Login and Registration) into App.jsx. [by-23101024]
+import LandingPage from "./LandingPage";
 
 
+import EmployerApp from "./features/gigs/EmployerApp"; // Feature 3: employer gig posting + AI Job Description Enhancer
 import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx content into App.jsx / ((1. in short, allows App.jsx to display your Saved Searches page when someone visits the /saved-searches route)) [by-23101024]
-
-import GitHubPortfolio from "./GitHubPortfolio";  //Importing GitHubPortfolio.jsx for GitHub portfolio sync feature
+import GitHubPortfolio from "./GitHubPortfolio";
+import { ApplicationBoard, ExploreGigs } from "./features/applications/Applications";
 
 const emptyEducation = {
   institution: "",
@@ -77,13 +80,17 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
             <UserRound size={18} /> CV Builder
           </NavLink>
           <NavLink to="/portfolio-sync" className="nav-item">
-            <GraduationCap size={18} /> Portfolio Sync
+            <CodeXml size={18} /> GitHub Portfolio
           </NavLink>
           <NavLink to="/post-gig" className="nav-item">
             <BriefcaseBusiness size={18} /> Post a Gig
           </NavLink>
           <NavLink to="/gigs" className="nav-item">
             <Search size={18} /> Explore Gigs
+          </NavLink>
+          {/* MODULE 2 / FEATURE 1: Open the student's application Kanban board. */}
+          <NavLink to="/applications" className="nav-item">
+            <ListChecks size={18} /> My Applications
           </NavLink>
 
           {/*adding save search option to the dashboard on the leftside bar [by-23101024] */}
@@ -136,10 +143,13 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
 
         <Routes>
           <Route path="/" element={<Overview user={user} />} /> {/* updated so dashbord gets current user info, instead of hardcoded user [by-23101024]} */}
-          <Route path="/cv-builder" element={<CVBuilder />} />
+          {/* Module 2 / Feature 2: Pass the authenticated student to CV Builder for ATS profile matching. */}
+          <Route path="/cv-builder" element={<CVBuilder user={user} />} />
           <Route path="/portfolio-sync" element={<GitHubPortfolio />} />
-          <Route path="/post-gig" element={<Placeholder title="Post a Gig" />} />
-          <Route path="/gigs" element={<Placeholder title="Explore Gigs" />} />
+          <Route path="/post-gig" element={<Navigate to="/employer/jobs/new" replace />} /> {/* Feature 3 lives under /employer */}
+          <Route path="/gigs" element={<ExploreGigs />} />
+          {/* MODULE 2 / FEATURE 1: Show application statuses for the signed-in student. */}
+          <Route path="/applications" element={<ApplicationBoard />} />
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
 
@@ -166,31 +176,26 @@ function Overview({ user }) { //updated to view loged in user profile [by-231010
             <p>Create a polished profile for employers.</p>
           </div>
         </NavLink>
-        <div className="overview-card muted-card">
+        <NavLink className="overview-card" to="/applications">
+          <span className="card-icon indigo"><ListChecks size={20} /></span>
+          <div>
+            <h2>Track your applications</h2>
+            <p>See every gig application and its latest status.</p>
+          </div>
+        </NavLink>
+        <NavLink className="overview-card" to="/gigs">
           <span className="card-icon emerald"><BriefcaseBusiness size={20} /></span>
           <div>
             <h2>Explore opportunities</h2>
-            <p>Search tools will appear in the next module.</p>
+            <p>Find open gigs and apply to your next opportunity.</p>
           </div>
-        </div>
+        </NavLink>
       </div>
     </div>
   );
 }
 
-function Placeholder({ title }) {
-  return (
-    <div className="page">
-      <div className="placeholder">
-        <span className="card-icon indigo"><Sparkles size={22} /></span>
-        <h1>{title}</h1>
-        <p>This feature is ready for its assigned teammate to implement.</p>
-      </div>
-    </div>
-  );
-}
-
-function CVBuilder() {
+function CVBuilder({ user }) { // Module 2 / Feature 2: receives the authenticated student account.
   const [cv, setCV] = useState(structuredClone(emptyCV));
   const [userId, setUserId] = useState("");
   const [skillInput, setSkillInput] = useState("");
@@ -199,13 +204,20 @@ function CVBuilder() {
   const [checking, setChecking] = useState(false);
   const previewRef = useRef(null);
 
+  // ---- Module 2 / Feature 2: Load the CV for the authenticated student ----
   useEffect(() => {
     const initialize = async () => {
       try {
-        const userResponse = await api.get("/demo/student");
-        setUserId(userResponse.data._id);
+        // Authenticated users are returned by Auth.jsx with an `id` property.
+        // Use this same ID when loading/saving the CV so ATS can find it later.
+        if (!user?.id) {
+          setStatus("Please log in to load your CV.");
+          return;
+        }
 
-        const cvResponse = await api.get(`/cv/${userResponse.data._id}`);
+        setUserId(user.id);
+
+        const cvResponse = await api.get(`/cv/${user.id}`);
         if (cvResponse.data) {
           setCV({
             personalInfo: {
@@ -221,13 +233,15 @@ function CVBuilder() {
               : [structuredClone(emptyProject)],
           });
         }
-      } catch {
-        setStatus("Connect MongoDB to enable saving.");
+      } catch (error) {
+        console.error("CV loading failed:", error);
+        setStatus("Could not load your CV.");
       }
     };
 
     initialize();
-  }, []);
+  }, [user?.id]);
+  // ---- End of Module 2 / Feature 2 addition ----
 
   const setPersonalInfo = (field, value) => {
     setCV((current) => ({
@@ -648,12 +662,23 @@ export default function App() {
   return ( // Displays the dashboard if logged in; otherwise, displays the Login and Registration page.
     <BrowserRouter>
       {user ? (
-        <DashboardLayout
-          user={user}
-          onLogout={handleLogout}
-        />
+        <Routes>
+          {/* Feature 3: employer area (Figma layout) */}
+          <Route path="/employer/*" element={<EmployerApp user={user} onLogout={handleLogout} />} />
+          {/* Employers land on their postings instead of the student dashboard */}
+          {user.role === "employer" && <Route path="/" element={<Navigate to="/employer/jobs" replace />} />}
+          <Route
+            path="/*"
+            element={<DashboardLayout user={user} onLogout={handleLogout} />}
+          />
+        </Routes>
       ) : (
-        <Auth onAuthenticated={setUser} />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Auth onAuthenticated={setUser} initialMode="login" />} />
+          <Route path="/register" element={<Auth onAuthenticated={setUser} initialMode="register" />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       )}
     </BrowserRouter>
   );

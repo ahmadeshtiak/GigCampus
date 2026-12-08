@@ -1,11 +1,12 @@
 const express = require("express");
-const router = express.Router();
 const authMiddleware = require("../middleware/authMiddleware");
 const {
   syncGitHubProfile,
   getGitHubProfile,
   unlinkGitHubProfile,
 } = require("../controllers/githubController");
+
+const router = express.Router();
 
 router.post("/sync", authMiddleware, syncGitHubProfile);
 router.get("/profile", authMiddleware, getGitHubProfile);

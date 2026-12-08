@@ -1,0 +1,81 @@
+
+const mongoose = require("mongoose");
+
+// MODULE 2 / FEATURE 1: These statuses are the columns in the student's application Kanban board.
+const APPLICATION_STATUSES = [
+  "Applied",
+  "Shortlisted",
+  "Interviewing",
+  "Hired",
+  "Rejected",
+];
+
+const applicationSchema = new mongoose.Schema(
+  {
+    // MODULE 2 / FEATURE 1: Link each application to its student and gig, and keep the current board column.
+    studentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    gigId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Gig",
+      required: true,
+    },
+
+    // MODULE 2 / FEATURE 1: This value decides which Kanban column contains the application.
+    status: {
+      type: String,
+      enum: APPLICATION_STATUSES,
+      default: "Applied",
+    },
+
+    // ---- Module 2 / Feature 2: ATS Matching Algorithm ----
+
+    // AI-generated compatibility score (0-100).
+    matchScore: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: null,
+    },
+
+    // Short explanation of the applicant's compatibility.
+    matchExplanation: {
+      type: String,
+      default: "",
+    },
+
+    // Skills matching the employer's requirements.
+    matchedSkills: {
+      type: [String],
+      default: [],
+    },
+
+    // Required skills missing from the student's profile.
+    missingSkills: {
+      type: [String],
+      default: [],
+    },
+
+    // Date when AI matching was performed.
+    matchEvaluatedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
+// MODULE 2 / FEATURE 1: Enforce one application per student and gig.
+applicationSchema.index({ studentId: 1, gigId: 1 }, { unique: true });
+// MODULE 2 / FEATURE 1: Index applications by gig and creation time.
+applicationSchema.index({ gigId: 1, createdAt: -1 });
+
+// ATS ranking: highest match scores first.
+applicationSchema.index({ gigId: 1, matchScore: -1 });
+
+module.exports = mongoose.model("Application", applicationSchema);
+module.exports.APPLICATION_STATUSES = APPLICATION_STATUSES;

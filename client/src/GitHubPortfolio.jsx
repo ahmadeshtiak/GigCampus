@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Github, RefreshCw, Trash2, X } from "lucide-react";
+import { Check, CodeXml, RefreshCw, Trash2, X } from "lucide-react";
 import api from "./services/api";
 
 export default function GitHubPortfolio() {
@@ -11,22 +11,22 @@ export default function GitHubPortfolio() {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
+    const fetchGitHubProfile = async () => {
+      try {
+        const response = await api.get("/github/profile");
+        setGithubProfile(response.data);
+      } catch (err) {
+        if (err.response?.status !== 404) {
+          setError(err.response?.data?.message || "Failed to fetch GitHub profile.");
+        }
+      }
+    };
+
     fetchGitHubProfile();
   }, []);
 
-  const fetchGitHubProfile = async () => {
-    try {
-      const response = await api.get("/github/profile");
-      setGithubProfile(response.data);
-    } catch (err) {
-      if (err.response?.status !== 404) {
-        console.error("Failed to fetch GitHub profile:", err);
-      }
-    }
-  };
-
-  const handleSync = async (e) => {
-    e.preventDefault();
+  const handleSync = async (event) => {
+    event.preventDefault();
     setLoading(true);
     setError("");
     setSuccess("");
@@ -45,11 +45,13 @@ export default function GitHubPortfolio() {
   };
 
   const handleUnlink = async () => {
-    if (!confirm("Are you sure you want to unlink your GitHub profile?")) {
+    if (!window.confirm("Are you sure you want to unlink your GitHub profile?")) {
       return;
     }
 
     setLoading(true);
+    setError("");
+    setSuccess("");
     try {
       await api.delete("/github/unlink");
       setGithubProfile(null);
@@ -61,9 +63,6 @@ export default function GitHubPortfolio() {
     }
   };
 
-  const dismissError = () => setError("");
-  const dismissSuccess = () => setSuccess("");
-
   return (
     <div className="page">
       <div className="page-heading">
@@ -74,19 +73,19 @@ export default function GitHubPortfolio() {
       </div>
 
       {error && (
-        <div className="status error">
+        <div className="status error" role="alert">
           <span>{error}</span>
-          <button onClick={dismissError} aria-label="Dismiss error">
+          <button onClick={() => setError("")} aria-label="Dismiss error">
             <X size={14} />
           </button>
         </div>
       )}
 
       {success && (
-        <div className="status success">
+        <div className="status success" role="status">
           <Check size={14} />
           <span>{success}</span>
-          <button onClick={dismissSuccess} aria-label="Dismiss success">
+          <button onClick={() => setSuccess("")} aria-label="Dismiss success">
             <X size={14} />
           </button>
         </div>
@@ -95,28 +94,31 @@ export default function GitHubPortfolio() {
       {!githubProfile ? (
         <div className="card">
           <div className="card-header">
-            <Github size={24} />
+            <CodeXml size={24} />
             <h2>Link Your GitHub Profile</h2>
           </div>
           <p className="card-description">
             Automatically fetch your public repositories, top languages, and commit history to showcase your developer portfolio.
           </p>
           <form onSubmit={handleSync} className="form-grid">
-            <label>GitHub Username
+            <label>
+              GitHub Username
               <input
                 type="text"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(event) => setUsername(event.target.value)}
                 placeholder="e.g., octocat"
                 required
               />
             </label>
-            <label>Personal Access Token
+            <label>
+              Personal Access Token
               <input
                 type="password"
                 value={token}
-                onChange={(e) => setToken(e.target.value)}
+                onChange={(event) => setToken(event.target.value)}
                 placeholder="ghp_xxxxxxxxxxxx"
+                autoComplete="new-password"
                 required
               />
               <small>
@@ -127,7 +129,7 @@ export default function GitHubPortfolio() {
               </small>
             </label>
             <button type="submit" className="button primary" disabled={loading}>
-              {loading ? <RefreshCw size={16} className="spin" /> : <Github size={16} />}
+              {loading ? <RefreshCw size={16} className="spin" /> : <CodeXml size={16} />}
               {loading ? "Syncing..." : "Sync Profile"}
             </button>
           </form>
@@ -135,13 +137,9 @@ export default function GitHubPortfolio() {
       ) : (
         <div className="card">
           <div className="card-header">
-            <Github size={24} />
+            <CodeXml size={24} />
             <h2>{githubProfile.username}</h2>
-            <button
-              className="button secondary danger"
-              onClick={handleUnlink}
-              disabled={loading}
-            >
+            <button className="button secondary danger" onClick={handleUnlink} disabled={loading}>
               <Trash2 size={16} />
               Unlink
             </button>
@@ -154,8 +152,8 @@ export default function GitHubPortfolio() {
             <h3>Top Languages</h3>
             <div className="language-stats">
               {githubProfile.topLanguages?.length > 0 ? (
-                githubProfile.topLanguages.map((lang, index) => (
-                  <div key={index} className="language-bar">
+                githubProfile.topLanguages.map((lang) => (
+                  <div key={lang.language} className="language-bar">
                     <span>{lang.language}</span>
                     <div className="bar-container">
                       <div
@@ -178,9 +176,9 @@ export default function GitHubPortfolio() {
             <h3>Repositories ({githubProfile.repositories?.length || 0})</h3>
             <div className="repo-grid">
               {githubProfile.repositories?.length > 0 ? (
-                githubProfile.repositories.slice(0, 10).map((repo, index) => (
+                githubProfile.repositories.slice(0, 10).map((repo) => (
                   <a
-                    key={index}
+                    key={repo.url}
                     href={repo.url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -208,7 +206,7 @@ export default function GitHubPortfolio() {
             <div className="commit-list">
               {githubProfile.commitHistory?.length > 0 ? (
                 githubProfile.commitHistory.slice(0, 10).map((commit, index) => (
-                  <div key={index} className="commit-item">
+                  <div key={`${commit.repo}-${commit.date}-${index}`} className="commit-item">
                     <span className="commit-repo">{commit.repo}</span>
                     <p className="commit-message">{commit.message}</p>
                     <span className="commit-date">
