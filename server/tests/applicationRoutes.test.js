@@ -90,3 +90,28 @@ test("application model restricts status to the student board columns", async ()
     fields.studentId === 1 && fields.gigId === 1 && options.unique
   ));
 });
+
+// ---- MODULE 2 / FEATURE 3: rating endpoint and rating field ----
+test("rating endpoint requires an employer and validates input before touching the database", async () => {
+  const id = new mongoose.Types.ObjectId();
+  assert.equal((await call(`/api/applications/${id}/rating`, { method: "PUT", body: { score: 5 } })).status, 401);
+  assert.equal((await call(`/api/applications/${id}/rating`, { method: "PUT", body: { score: 5 }, auth: token("student") })).status, 403);
+
+  const employer = token("employer");
+  assert.equal((await call("/api/applications/not-an-id/rating", { method: "PUT", body: { score: 5 }, auth: employer })).status, 400);
+  for (const score of [0, 6, 3.5, "5", null, undefined]) {
+    const res = await call(`/api/applications/${id}/rating`, { method: "PUT", body: { score }, auth: employer });
+    assert.equal(res.status, 400, `score ${score} should be rejected`);
+  }
+});
+
+test("application model accepts 1-5 ratings and rejects others", async () => {
+  const Application = require("../models/Application");
+  const base = { studentId: new mongoose.Types.ObjectId(), gigId: new mongoose.Types.ObjectId(), status: "Hired" };
+  const errorFor = (score) => new Application({ ...base, rating: { score } }).validate().then(() => null, (error) => error);
+
+  assert.equal(await errorFor(5), null);
+  assert.equal(await new Application(base).validate().then(() => null, (error) => error), null); // unrated is fine
+  assert.ok((await errorFor(6)).errors["rating.score"]);
+  assert.ok((await errorFor(0)).errors["rating.score"]);
+});

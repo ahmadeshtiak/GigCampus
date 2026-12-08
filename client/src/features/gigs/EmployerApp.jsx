@@ -2,7 +2,8 @@ import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { Building2, LayoutDashboard, ListChecks, LogOut, Plus, Users } from "lucide-react";
 import PostJobFlow from "./PostJobFlow";
 import MyJobPostings from "./MyJobPostings";
-import { EmployerApplications } from "../applications/Applications";
+// MODULE 2 / FEATURE 3: Drag-and-drop hiring pipeline replaces the old applications table.
+import EmployerApplications from "../applications/EmployerApplications";
 import "./gigs.css";
 
 const NAV = [
