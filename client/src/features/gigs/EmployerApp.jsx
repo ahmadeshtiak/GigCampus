@@ -100,6 +100,7 @@ export default function EmployerApp({ user, onLogout }) {
         <Route path="dashboard" element={<Placeholder title="Dashboard" note="Coming soon." />} />
         <Route path="jobs" element={<MyJobPostings />} />
         <Route path="jobs/new" element={<PostJobFlow />} />
+        {/* MODULE 2 / FEATURE 1: Employers review applications and set the status shown to students. */}
         <Route path="applications" element={<EmployerApplications />} />
         <Route path="company" element={<Placeholder title="Company Profile" note="Coming soon." />} />
         <Route path="*" element={<Navigate to="jobs" replace />} />

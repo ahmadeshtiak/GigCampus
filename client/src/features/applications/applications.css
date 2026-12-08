@@ -110,6 +110,7 @@
 }
 
 .application-board {
+  /* MODULE 2 / FEATURE 1: Keep Kanban columns readable on narrow screens with horizontal scrolling. */
   display: grid;
   grid-template-columns: repeat(5, minmax(220px, 1fr));
   align-items: start;

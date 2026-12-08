@@ -4,6 +4,7 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 
+// MODULE 2 / FEATURE 1: HTTP and model tests for application tracking and status access rules.
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "application-route-test-secret";
 
