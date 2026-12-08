@@ -7,6 +7,7 @@ const {
   getStudentApplications,
   createApplication,
   getEmployerApplications,
+  recalculateApplicationMatch,
   updateApplicationStatus,
 } = require("../controllers/applicationController");
 
@@ -15,6 +16,10 @@ const router = express.Router();
 router.use(authMiddleware);
 
 router.get("/employer", requireEmployer, getEmployerApplications);
+
+// MODULE 2 / FEATURE 2: Allow employers to recalculate an applicant's ATS match.
+router.post("/:id/recalculate-match", requireEmployer, recalculateApplicationMatch);
+
 router.get("/", requireStudent, getStudentApplications);
 router.post("/", requireStudent, createApplication);
 router.patch("/:id/status", requireEmployer, updateApplicationStatus);
