@@ -32,6 +32,7 @@ app.use("/api/auth", authRoutes); //connect imported authentication endpoints to
 
 app.use("/api/gigs", gigRoutes);  // Connects gig posting and searching endpoints to the server. [by -23101024]
 app.use("/api/github", githubRoutes);
+// MODULE 2 / FEATURE 1: Mount application tracking and employer status update endpoints.
 app.use("/api/applications", applicationRoutes);
 
 app.get("/api/demo/student", async (_req, res) => {

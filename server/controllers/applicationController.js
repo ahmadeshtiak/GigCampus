@@ -16,6 +16,7 @@ const gigDetails = {
   select: "title companyName location jobType workMode employerId",
 };
 
+// MODULE 2 / FEATURE 1: Load the signed-in student's applications for the Kanban board.
 const getStudentApplications = asyncHandler(async (req, res) => {
   const applications = await Application.find({ studentId: req.user.userId })
     .populate({
@@ -28,6 +29,7 @@ const getStudentApplications = asyncHandler(async (req, res) => {
   res.json({ applications });
 });
 
+// MODULE 2 / FEATURE 1: Create a board card for a student applying to an open gig.
 const createApplication = asyncHandler(async (req, res) => {
   const gigId = req.body?.gigId;
   if (!mongoose.isValidObjectId(gigId)) throw new HttpError(400, "Invalid gig id.");
@@ -205,6 +207,7 @@ const recalculateApplicationMatch = asyncHandler(async (req, res) => {
   res.json({ application });
 });
 
+// MODULE 2 / FEATURE 1: Save an employer's status decision for the student's Kanban board.
 const updateApplicationStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const status = req.body?.status;

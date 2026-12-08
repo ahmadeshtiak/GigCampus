@@ -4,6 +4,7 @@ import { ArrowUpRight, BriefcaseBusiness, Clock3, RefreshCw, Search } from "luci
 import api from "../../services/api";
 import "./applications.css";
 
+// MODULE 2 / FEATURE 1: Keep these labels aligned with the backend application status enum.
 const STATUSES = ["Applied", "Shortlisted", "Interviewing", "Hired", "Rejected"];
 const STATUS_HINTS = {
   Applied: "Your applications are in",
@@ -22,6 +23,7 @@ const formatDate = (date) => new Date(date).toLocaleDateString(undefined, {
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Something went wrong. Please try again.";
 
+// MODULE 2 / FEATURE 1: Student dashboard board; refreshes statuses from the API.
 export function ApplicationBoard() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -59,6 +61,7 @@ export function ApplicationBoard() {
       .finally(() => {
         if (active) setLoading(false);
       });
+    // MODULE 2 / FEATURE 1: Poll for employer status changes while the board stays open.
     const intervalId = window.setInterval(() => loadApplications(true), 30000);
     const refreshOnFocus = () => {
       if (document.visibilityState === "visible") loadApplications(true);
@@ -198,6 +201,7 @@ export function ApplicationBoard() {
   );
 }
 
+// MODULE 2 / FEATURE 1: Students apply here; successful applications appear on ApplicationBoard.
 export function ExploreGigs() {
   const [gigs, setGigs] = useState([]);
   const [appliedIds, setAppliedIds] = useState(new Set());
@@ -241,6 +245,7 @@ export function ExploreGigs() {
     };
   }, [loadGigs]);
 
+  // MODULE 2 / FEATURE 1: Submit the application; the backend creates its Applied status record.
   async function apply(gigId) {
     setBusyId(gigId);
     setError("");
@@ -341,6 +346,7 @@ export function EmployerApplications() {
     };
   }, [loadApplications]);
 
+  // MODULE 2 / FEATURE 1: Send an employer's selected board status to the API.
   async function updateStatus(application, status) {
     setBusyId(application._id);
     setError("");
@@ -629,6 +635,7 @@ export function EmployerApplications() {
 
                     <td className="gc-dim">{formatDate(application.createdAt)}</td>
                     <td>
+                      {/* MODULE 2 / FEATURE 1: Changing this value updates the student's Kanban column. */}
                       <select
                         className="application-status-select"
                         value={application.status}

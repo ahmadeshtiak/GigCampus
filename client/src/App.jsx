@@ -88,6 +88,7 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
           <NavLink to="/gigs" className="nav-item">
             <Search size={18} /> Explore Gigs
           </NavLink>
+          {/* MODULE 2 / FEATURE 1: Open the student's application Kanban board. */}
           <NavLink to="/applications" className="nav-item">
             <ListChecks size={18} /> My Applications
           </NavLink>
@@ -147,6 +148,7 @@ function DashboardLayout({ user, onLogout }) { //updated to take user login/logo
           <Route path="/portfolio-sync" element={<GitHubPortfolio />} />
           <Route path="/post-gig" element={<Navigate to="/employer/jobs/new" replace />} /> {/* Feature 3 lives under /employer */}
           <Route path="/gigs" element={<ExploreGigs />} />
+          {/* MODULE 2 / FEATURE 1: Show application statuses for the signed-in student. */}
           <Route path="/applications" element={<ApplicationBoard />} />
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}

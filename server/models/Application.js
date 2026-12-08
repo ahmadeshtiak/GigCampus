@@ -1,6 +1,7 @@
 
 const mongoose = require("mongoose");
 
+// MODULE 2 / FEATURE 1: These statuses are the columns in the student's application Kanban board.
 const APPLICATION_STATUSES = [
   "Applied",
   "Shortlisted",
@@ -11,6 +12,7 @@ const APPLICATION_STATUSES = [
 
 const applicationSchema = new mongoose.Schema(
   {
+    // MODULE 2 / FEATURE 1: Link each application to its student and gig, and keep the current board column.
     studentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -23,6 +25,7 @@ const applicationSchema = new mongoose.Schema(
       required: true,
     },
 
+    // MODULE 2 / FEATURE 1: This value decides which Kanban column contains the application.
     status: {
       type: String,
       enum: APPLICATION_STATUSES,
@@ -66,7 +69,9 @@ const applicationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// MODULE 2 / FEATURE 1: Enforce one application per student and gig.
 applicationSchema.index({ studentId: 1, gigId: 1 }, { unique: true });
+// MODULE 2 / FEATURE 1: Index applications by gig and creation time.
 applicationSchema.index({ gigId: 1, createdAt: -1 });
 
 // ATS ranking: highest match scores first.
