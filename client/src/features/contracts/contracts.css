@@ -1,0 +1,468 @@
+/* MODULE 3 / FEATURE 3
+   Digital Contract Management Styling [23101024]
+*/
+
+/* Main workspace uses the existing GigCampus visual theme. */
+.gc-contracts {
+  width: 100%;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #172033;
+  box-sizing: border-box;
+}
+
+.gc-contracts *,
+.gc-contracts *::before,
+.gc-contracts *::after {
+  box-sizing: border-box;
+}
+
+/* Page heading and main actions. */
+.gc-contracts .dc-header,
+.gc-contracts .dc-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.gc-contracts .dc-header {
+  margin-bottom: 24px;
+}
+
+.gc-contracts h1 {
+  font-size: 27px;
+  font-weight: 750;
+  margin: 0 0 6px;
+}
+
+.gc-contracts h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+
+.gc-contracts h3 {
+  font-size: 15px;
+  font-weight: 650;
+  margin: 12px 0;
+}
+
+.gc-contracts h2 svg {
+  vertical-align: middle;
+  margin-right: 8px;
+  color: #6554d5;
+}
+
+.gc-contracts p {
+  margin: 6px 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.gc-contracts .dc-muted,
+.gc-contracts .dc-header p {
+  color: #657086;
+  font-size: 13px;
+}
+
+/* Main list and editor layout. */
+.gc-contracts .dc-layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.gc-contracts .dc-workspace {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.gc-contracts .dc-list,
+.gc-contracts .dc-card {
+  min-width: 0;
+  border: 1px solid #e1e5ee;
+  border-radius: 13px;
+  padding: 20px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(31, 41, 55, 0.035);
+}
+
+.gc-contracts .dc-list {
+  padding: 15px;
+}
+
+.gc-contracts .dc-list-item {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 8px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e4e7ee;
+  border-radius: 9px;
+  cursor: pointer;
+  color: #172033;
+}
+
+.gc-contracts .dc-list-item strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.gc-contracts .dc-list-item small {
+  color: #657086;
+  font-size: 12px;
+}
+
+.gc-contracts .dc-list-item:hover,
+.gc-contracts .dc-list-active {
+  border-color: #8274ea;
+  background: #f4f1ff;
+}
+
+.gc-contracts .dc-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 20px;
+  background: #ede9fe;
+  color: #5945bb;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* Contract participant information. */
+.gc-contracts .dc-party-grid,
+.gc-contracts .dc-two-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.gc-contracts .dc-party-grid > div {
+  display: grid;
+  gap: 6px;
+  padding: 13px;
+  background: #f7f8fc;
+  border: 1px solid #e8ebf2;
+  border-radius: 9px;
+}
+
+.gc-contracts .dc-party-grid small {
+  color: #657086;
+}
+
+/* Form controls. */
+.gc-contracts fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.gc-contracts label {
+  display: grid;
+  gap: 7px;
+  margin: 13px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gc-contracts input:not([type="checkbox"]),
+.gc-contracts textarea,
+.gc-contracts select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dbe0ea;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 400;
+  color: #172033;
+  background: #ffffff;
+}
+
+.gc-contracts input:focus,
+.gc-contracts textarea:focus,
+.gc-contracts select:focus {
+  outline: 2px solid #c1b8ff;
+  outline-offset: 1px;
+}
+
+.gc-contracts textarea {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.6;
+}
+
+.gc-contracts fieldset:disabled input,
+.gc-contracts fieldset:disabled textarea {
+  opacity: 1;
+  background: #f7f8fc;
+  color: #374151;
+  -webkit-text-fill-color: #374151;
+}
+
+/* Payment schedule rows. */
+.gc-contracts .dc-payment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    auto;
+  align-items: end;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  border: 1px solid #e1e5ee;
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.gc-contracts .dc-payment label {
+  margin: 0;
+}
+
+/* Buttons are scoped to the contract feature. */
+.gc-contracts .dc-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.gc-contracts .dc-primary,
+.gc-contracts .dc-secondary,
+.gc-contracts .dc-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-height: 38px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.gc-contracts .dc-primary {
+  background: #6554d5;
+  color: #ffffff;
+  border: 1px solid #6554d5;
+}
+
+.gc-contracts .dc-primary:hover:not(:disabled) {
+  background: #5242bc;
+}
+
+.gc-contracts .dc-secondary {
+  background: #ffffff;
+  color: #5143b8;
+  border: 1px solid #d9d4f1;
+}
+
+.gc-contracts .dc-secondary:hover:not(:disabled) {
+  background: #f3f0ff;
+}
+
+.gc-contracts .dc-danger {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+.gc-contracts button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* AI assistance and change suggestion display. */
+.gc-contracts .dc-ai {
+  border-color: #ded8fa;
+  background: #fbfaff;
+}
+
+.gc-contracts .dc-ai-result,
+.gc-contracts .dc-suggestion {
+  margin-top: 13px;
+  padding: 14px;
+  border: 1px solid #e4dffc;
+  border-radius: 9px;
+  background: #ffffff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.gc-contracts .dc-suggestion {
+  border-color: #e3e6ee;
+}
+
+.gc-contracts .dc-suggestion > strong {
+  text-transform: capitalize;
+  color: #5945bb;
+}
+
+.gc-contracts .dc-suggestion small {
+  display: block;
+  color: #657086;
+  margin: 7px 0;
+}
+
+/* Handwritten signature stage. */
+.gc-contracts .dc-signature-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e3e6ee;
+  border-radius: 10px;
+  background: #f8f9fc;
+}
+
+.gc-contracts .dc-signature-status p {
+  font-size: 12px;
+  color: #657086;
+}
+
+.gc-contracts .dc-signature-status small {
+  font-size: 11px;
+}
+
+.gc-contracts .dc-success-icon {
+  margin-left: auto;
+  color: #16845b;
+}
+
+.gc-contracts .dc-signature-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 145px;
+  margin: 15px 0;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px dashed #c7cddd;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.gc-contracts .dc-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.gc-contracts .dc-checkbox input {
+  accent-color: #6554d5;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* Finalized and locked contract. */
+.gc-contracts .dc-finalized {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  border: 1px solid #b9e7d4;
+  border-radius: 11px;
+  padding: 16px;
+  margin-top: 16px;
+  color: #11663f;
+  background: #edfaf4;
+}
+
+.gc-contracts .dc-finalized > div {
+  flex: 1;
+}
+
+.gc-contracts .dc-finalized p {
+  font-size: 12px;
+}
+
+/* Status feedback and empty workspace. */
+.gc-contracts .dc-alert {
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gc-contracts .dc-error {
+  background: #fff1f2;
+  color: #a61939;
+  border: 1px solid #fecdd3;
+}
+
+.gc-contracts .dc-notice {
+  background: #ecfdf5;
+  color: #11663f;
+  border: 1px solid #bbebd2;
+}
+
+.gc-contracts .dc-loading {
+  color: #6554d5;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.gc-contracts .dc-empty {
+  min-height: 250px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.gc-contracts .dc-empty > svg {
+  color: #6554d5;
+}
+
+/* Responsive layouts for smaller screens. */
+@media (max-width: 1100px) {
+  .gc-contracts .dc-payment {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .gc-contracts {
+    padding: 15px;
+  }
+
+  .gc-contracts .dc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gc-contracts .dc-list {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 500px) {
+  .gc-contracts .dc-two-columns,
+  .gc-contracts .dc-party-grid,
+  .gc-contracts .dc-payment {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gc-contracts .dc-card {
+    padding: 15px;
+  }
+}
