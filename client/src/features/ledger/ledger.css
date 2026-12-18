@@ -1,0 +1,79 @@
+.ledger-page { max-width: 1200px; }
+.ledger-intro { margin: -4px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.ledger-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ledger-table { width: 100%; border-collapse: collapse; text-align: left; }
+.ledger-table th, .ledger-table td { padding: 14px; border-bottom: 1px solid #eef0f4; white-space: nowrap; }
+.ledger-table th { color: #7a8292; background: #fafbfe; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.ledger-table td { color: #505a6d; font-size: 12px; }
+.ledger-table tr:last-child td { border-bottom: 0; }
+.ledger-amount { font-weight: 750; color: #167451 !important; }
+.ledger-link { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 4px; color: #5148b5; background: transparent; font-size: 11px; cursor: pointer; }
+.ledger-dispute { margin-left: 8px; color: #9c5e40; }
+.ledger-empty { min-height: 170px; display: grid; place-content: center; justify-items: center; border: 1px dashed #d8dce6; border-radius: 12px; color: #81899a; }
+.ledger-message { font-size: 13px; }
+.ledger-message.error { color: #aa3939; }
+.ledger-message.success { color: #167451; }
+.ledger-dialog-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: #17203380; }
+.ledger-dialog { width: min(520px, 100%); padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 18px 60px #10172a33; }
+.ledger-dialog h2 { margin: 0 0 18px; font-size: 20px; }
+.ledger-dialog label { display: grid; gap: 6px; margin: 12px 0; color: #626c80; font-size: 12px; font-weight: 650; }
+.ledger-dialog input, .ledger-dialog textarea { width: 100%; padding: 10px; border: 1px solid #e1e4eb; border-radius: 7px; color: #172033; font: inherit; }
+.ledger-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.receipt-document { width: min(620px, 100%); }
+.receipt-head { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; }
+.receipt-head h2 { margin: 5px 0 0; }
+.receipt-document > p { color: #596478; font-size: 12px; }
+.receipt-document dl { display: grid; grid-template-columns: 150px 1fr; gap: 10px; margin: 24px 0; font-size: 13px; }
+.receipt-document dt { color: #777f91; }
+.receipt-document dd { margin: 0; color: #273248; font-weight: 600; overflow-wrap: anywhere; }
+.receipt-total { display: flex; justify-content: space-between; padding: 16px 0; border-top: 1px solid #e7e9f0; font-size: 15px; }
+.receipt-total strong { color: #12714e; }
+.receipt-disclaimer { padding: 10px; border-radius: 7px; background: #fff8e9; line-height: 1.5; }
+.receipt-close { display: block; margin-left: auto; }
+.pending-payments-heading { align-items: flex-start; }
+.pending-payments-intro { max-width: 700px; margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.pending-payments-refresh { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 8px; color: #4c5568; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pending-payments-refresh:disabled { opacity: .65; cursor: wait; }
+.pending-payments-spin { animation: pending-payments-spin 1s linear infinite; }
+@keyframes pending-payments-spin { to { transform: rotate(360deg); } }
+.pending-payment-list { display: grid; gap: 14px; }
+.pending-payment-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: #fff; box-shadow: 0 4px 16px rgba(23, 32, 51, .035); }
+.pending-payment-card > header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.pending-payment-card h2 { margin: 4px 0 0; font-size: 17px; }
+.pending-payment-status { padding: 5px 9px; border-radius: 999px; color: #94620a; background: #fff6db; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.pending-payment-status.status-sent { color: #2459a6; background: #edf4ff; }
+.pending-payment-status.status-student-confirmed, .pending-payment-status.status-paid { color: #167451; background: #e8f7ef; }
+.pending-payment-meta { display: flex; align-items: center; gap: 5px; margin: 10px 0 0; color: #6a7487; font-size: 12px; }
+.pending-payment-total { margin-top: 12px; color: #167451; font-size: 20px; font-weight: 800; }
+.payout-details { display: grid; gap: 5px; margin-top: 14px; border: 1px solid #e8ebf2; border-radius: 8px; padding: 11px; color: #5c6678; background: #fafbfe; font-size: 12px; overflow-wrap: anywhere; }
+.payout-details strong { color: #273248; }
+.pending-payment-send { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
+.pending-payment-send label { display: grid; flex: 1; gap: 5px; color: #667085; font-size: 11px; font-weight: 650; }
+.pending-payment-send input { min-height: 38px; border: 1px solid #e1e4eb; border-radius: 7px; padding: 8px 10px; color: #172033; font: inherit; }
+.pending-payment-send button, .pending-payment-confirm button { display: inline-flex; align-items: center; gap: 7px; }
+.pending-payment-message { margin: 14px 0 0; color: #596478; font-size: 12px; }
+.pending-payment-confirm { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px; border-radius: 8px; color: #167451; background: #f0faf3; }
+.pending-payment-confirm p { display: flex; align-items: flex-start; gap: 7px; margin: 0; font-size: 12px; line-height: 1.5; }
+.pending-payments-ledger-link { margin: 18px 0; font-size: 13px; }
+.pending-payments-ledger-link a { color: #5148b5; font-weight: 650; }
+.student-payment-panel { margin: 0 0 22px; border: 1px solid #dfe5f1; border-radius: 12px; padding: 18px; background: #fff; }
+.student-payment-panel h2 { margin: 0; font-size: 17px; }
+.student-payment-panel > p { margin: 7px 0 14px; color: #6a7487; font-size: 12px; line-height: 1.5; }
+.student-payment-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #edf0f5; }
+.student-payment-row > div { display: grid; gap: 4px; color: #606b7e; font-size: 12px; }
+.student-payment-row strong { color: #273248; }
+.student-payment-row small { color: #81899a; }
+.student-payment-confirmed { color: #167451; font-size: 12px; font-weight: 650; }
+@media print {
+  body * { visibility: hidden !important; }
+  .receipt-backdrop, .receipt-backdrop * { visibility: visible !important; }
+  .receipt-backdrop { position: absolute; inset: 0; padding: 0; display: block; background: #fff; }
+  .receipt-document { width: 100%; max-width: none; box-shadow: none; }
+  .receipt-print-button, .receipt-close { display: none !important; }
+}
+@media (max-width: 600px) {
+  .pending-payment-send, .pending-payment-confirm { align-items: stretch; flex-direction: column; }
+  .pending-payment-card > header { flex-direction: column; }
+  .pending-payment-confirm button { justify-content: center; }
+  .student-payment-row { align-items: stretch; flex-direction: column; }
+}

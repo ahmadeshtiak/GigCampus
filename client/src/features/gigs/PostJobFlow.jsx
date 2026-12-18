@@ -18,7 +18,7 @@ const STIPEND_LABEL = {
 const EMPTY_FORM = {
   title: "", companyName: "", jobType: "Internship", workMode: "On-site", location: "",
   compensationType: "Fixed", stipend: "", paymentPeriod: "Monthly",
-  applicationDeadline: "", vacancies: "", duration: "", category: "", experienceLevel: "Entry Level",
+  applicationDeadline: "", vacancies: "", duration: "", category: "", experienceLevel: "Entry Level", coverImage: "",
 };
 
 const todayStr = () => {
@@ -136,13 +136,35 @@ export default function PostJobFlow() {
 
   const runId = useRef(0);
   const ranKey = useRef("");
+  const coverImageInput = useRef(null);
 
   const set = (name) => (e) => {
     setForm((f) => ({ ...f, [name]: e.target.value }));
     if (errors[name]) setErrors((x) => ({ ...x, [name]: undefined }));
   };
 
-  const step1Key = () => JSON.stringify([form, notes.roleSummary.trim()]);
+  const step1Key = () => {
+    const { coverImage: _coverImage, ...details } = form;
+    return JSON.stringify([details, notes.roleSummary.trim()]);
+  };
+
+  const setCoverImage = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 400 * 1024) {
+      setErrors((current) => ({ ...current, coverImage: "Choose a JPEG, PNG, or WebP image smaller than 400 KB." }));
+      event.target.value = "";
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((current) => ({ ...current, coverImage: String(reader.result) }));
+      setErrors((current) => ({ ...current, coverImage: undefined }));
+    };
+    reader.onerror = () => setErrors((current) => ({ ...current, coverImage: "The selected image could not be read." }));
+    reader.readAsDataURL(file);
+  };
 
   const enhancePayload = () => ({
     title: form.title.trim(),
@@ -196,6 +218,7 @@ export default function PostJobFlow() {
       companyName: form.companyName.trim(),
       description: composeDescription(sections),
       shortDescription: sections.shortDescription,
+      ...(form.coverImage ? { coverImage: form.coverImage } : {}),
       skills: notes.skills,
       category: form.category || undefined,
       jobType: form.jobType,
@@ -255,6 +278,18 @@ export default function PostJobFlow() {
 
             <SelectInput className="gc-col-3" label="Category" placeholder="Select a category" options={CATEGORIES} value={form.category} onChange={set("category")} />
             <SelectInput className="gc-col-3" label="Experience level" options={EXPERIENCE_LEVELS} value={form.experienceLevel} onChange={set("experienceLevel")} />
+
+            <div className="gc-col-6 gc-upload-field">
+              <span className="gc-label">Gig cover image (optional)</span>
+              {form.coverImage && <img src={form.coverImage} alt="Gig cover preview" />}
+              <input ref={coverImageInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={setCoverImage} />
+              <span className="gc-hint">JPEG, PNG, or WebP · 400 KB max</span>
+              {errors.coverImage && <span className="gc-error">{errors.coverImage}</span>}
+              {form.coverImage && <button type="button" className="gc-link" onClick={() => {
+                setForm((current) => ({ ...current, coverImage: "" }));
+                if (coverImageInput.current) coverImageInput.current.value = "";
+              }}>Remove image</button>}
+            </div>
 
             <TextArea
               className="gc-col-6"

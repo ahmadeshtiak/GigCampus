@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GraduationCap, RefreshCw, Search, Star, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import api from "../../services/api";
 import {
   EMPTY_FILTERS,
   RATING_OPTIONS,
+  SORT_OPTIONS,
   STATUSES,
   filterApplications,
   getMajorOptions,
   groupByStatus,
   hasActiveFilters,
+  sortApplications,
 } from "./lib/applicantFilters";
 import "./employerApplications.css";
 
@@ -104,10 +107,15 @@ function ApplicantCard({
       <p className="ek-muted ek-date">Applied {formatDate(application.createdAt)}</p>
 
       {application.status === "Hired" && (
-        <div className="ek-rate">
-          <span>{application.rating?.score ? "Your rating" : "Rate this hire"}</span>
-          <RatingStars value={application.rating?.score} disabled={rating} onRate={(score) => onRate(application, score)} />
-        </div>
+        <>
+          <div className="ek-rate">
+            <span>{application.rating?.score ? "Your rating" : "Rate this hire"}</span>
+            <RatingStars value={application.rating?.score} disabled={rating} onRate={(score) => onRate(application, score)} />
+          </div>
+          <Link className="ek-assign-work" to="/employer/milestones" state={{ applicationId: application._id }}>
+            Assign project work
+          </Link>
+        </>
       )}
 
       <details className="ek-ats">
@@ -142,6 +150,7 @@ export default function EmployerApplications() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [sortByStatus, setSortByStatus] = useState({});
 
   const [draggingId, setDraggingId] = useState("");
   const [dragOverStatus, setDragOverStatus] = useState("");
@@ -184,7 +193,13 @@ export default function EmployerApplications() {
 
   const majorOptions = useMemo(() => getMajorOptions(applications), [applications]);
   const visible = useMemo(() => filterApplications(applications, filters), [applications, filters]);
-  const columns = useMemo(() => groupByStatus(visible), [visible]);
+  const columns = useMemo(() => {
+    const groups = groupByStatus(visible);
+    return Object.fromEntries(STATUSES.map((status) => [
+      status,
+      sortApplications(groups[status], sortByStatus[status] || "ats"),
+    ]));
+  }, [visible, sortByStatus]);
   const filtering = hasActiveFilters(filters);
 
   const setPending = (id, isPending) =>
@@ -383,6 +398,16 @@ export default function EmployerApplications() {
                     <span className="ek-column-count">{columns[status].length}</span>
                   </div>
                   <p>{STATUS_HINTS[status]}</p>
+                  <label className="ek-column-sort">
+                    <span>Sort</span>
+                    <select
+                      value={sortByStatus[status] || "ats"}
+                      onChange={(event) => setSortByStatus((current) => ({ ...current, [status]: event.target.value }))}
+                      aria-label={`Sort ${status} applicants`}
+                    >
+                      {SORT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  </label>
                 </header>
 
                 <div className="ek-column-cards">

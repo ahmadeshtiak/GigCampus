@@ -4,6 +4,14 @@
 // Keep these aligned with APPLICATION_STATUSES in server/models/Application.js.
 export const STATUSES = ["Applied", "Shortlisted", "Interviewing", "Hired", "Rejected"];
 
+export const SORT_OPTIONS = [
+  { value: "ats", label: "ATS match: highest" },
+  { value: "rating", label: "Past rating: highest" },
+  { value: "newest", label: "Applied: newest" },
+  { value: "oldest", label: "Applied: oldest" },
+  { value: "name", label: "Student name: A–Z" },
+];
+
 export const EMPTY_FILTERS = { search: "", major: "", rating: "any", from: "", to: "" };
 
 export const RATING_OPTIONS = [
@@ -67,6 +75,31 @@ export function matchesFilters(application, filters) {
 
 export const filterApplications = (applications, filters) =>
   applications.filter((application) => matchesFilters(application, filters));
+
+export function sortApplications(applications, sortBy = "newest") {
+  const dateValue = (application) => new Date(application.createdAt || 0).getTime() || 0;
+  const sorted = [...applications];
+  sorted.sort((a, b) => {
+    if (sortBy === "ats") {
+      const scoreA = Number.isFinite(a.matchScore) ? a.matchScore : -1;
+      const scoreB = Number.isFinite(b.matchScore) ? b.matchScore : -1;
+      return scoreB - scoreA || dateValue(b) - dateValue(a);
+    }
+    if (sortBy === "rating") {
+      const ratingA = a.pastRating?.count > 0 ? a.pastRating.average : -1;
+      const ratingB = b.pastRating?.count > 0 ? b.pastRating.average : -1;
+      return ratingB - ratingA || dateValue(b) - dateValue(a);
+    }
+    if (sortBy === "oldest") return dateValue(a) - dateValue(b);
+    if (sortBy === "name") {
+      const nameA = a.studentId?.name || "";
+      const nameB = b.studentId?.name || "";
+      return nameA.localeCompare(nameB) || dateValue(b) - dateValue(a);
+    }
+    return dateValue(b) - dateValue(a);
+  });
+  return sorted;
+}
 
 export const hasActiveFilters = (filters) =>
   Object.keys(EMPTY_FILTERS).some((key) => filters[key] !== EMPTY_FILTERS[key]);

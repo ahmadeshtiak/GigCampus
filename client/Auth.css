@@ -43,6 +43,34 @@
   color: #172033;
 }
 
+.auth-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 18px 0;
+  padding: 4px;
+  border: 1px solid #e7e9f0;
+  border-radius: 9px;
+  background: #f7f8fb;
+}
+
+.auth-methods button {
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  color: #727b8f;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-methods button.selected {
+  color: #272d42;
+  background: #fff;
+  box-shadow: 0 1px 5px #17203314;
+}
+
 .auth-card > p {
   text-align: center;
   color: #6f7890;
@@ -94,6 +122,32 @@
 .auth-error {
   color: #dc2626;
   font-size: 13px;
+}
+
+.auth-notice {
+  color: #16805a;
+  font-size: 13px;
+}
+
+.auth-google {
+  display: flex;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 16px;
+}
+
+.auth-google p {
+  margin: 0;
+  color: #858d9d;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.auth-card form > .auth-resend {
+  height: 32px;
+  color: #4f46e5;
+  background: transparent;
 }
 
 .auth-switch {

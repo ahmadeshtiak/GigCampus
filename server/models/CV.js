@@ -40,10 +40,17 @@ const cvSchema = new mongoose.Schema(
       website: String,
       linkedin: String,
       github: String,
+      photo: { type: String, maxlength: 1400000 },
     },
     education: [educationSchema],
     skills: [String],
     projects: [projectSchema],
+    customSections: [
+      {
+        title: { type: String, trim: true, maxlength: 80 },
+        content: { type: String, trim: true, maxlength: 5000 },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -67,6 +67,8 @@ const gigSchema = new mongoose.Schema(
     // One-sentence summary for search result cards (written by the AI enhancer, editable by the employer).
     shortDescription: { type: String, trim: true, maxlength: 300 },
 
+    coverImage: { type: String, maxlength: 550000 },
+
     category: { type: String, enum: E.CATEGORIES },
 
     tags: { type: [String], default: [] },

@@ -106,6 +106,12 @@ test("request schema: required fields and enums are enforced", () => {
   assert.throws(() => createGigSchema.parse({ ...validInput(), description: "" }));
 });
 
+test("request schema: optional gig cover images require a supported data URL", () => {
+  const coverImage = "data:image/png;base64,aGVsbG8=";
+  assert.equal(createGigSchema.parse({ ...validInput(), coverImage }).coverImage, coverImage);
+  assert.throws(() => createGigSchema.parse({ ...validInput(), coverImage: "https://example.com/image.png" }));
+});
+
 test("update schema: status cannot be edited and omitted fields stay untouched", () => {
   assert.deepEqual(updateGigSchema.parse({ stipend: 9000, status: "closed" }), { stipend: 9000 });
 });

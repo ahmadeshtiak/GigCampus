@@ -1,9 +1,16 @@
 import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
-import { Building2, LayoutDashboard, ListChecks, LogOut, Plus, Users } from "lucide-react";
+import { Award, CreditCard, LayoutDashboard, ListChecks, Plus, Receipt, Users, UserRound } from "lucide-react";
 import PostJobFlow from "./PostJobFlow";
 import MyJobPostings from "./MyJobPostings";
 // MODULE 2 / FEATURE 3: Drag-and-drop hiring pipeline replaces the old applications table.
 import EmployerApplications from "../applications/EmployerApplications";
+import Profile from "../profile/Profile";
+import AccountActions from "../profile/AccountActions";
+import Ledger from "../ledger/Ledger";
+import PendingPayments from "../ledger/PendingPayments";
+import { Milestones } from "../milestones/Milestones";
+import Leaderboard from "../leaderboard/Leaderboard";
+import earningsIllustration from "../../assets/earnings-card.svg";
 import "./gigs.css";
 
 const NAV = [
@@ -11,7 +18,11 @@ const NAV = [
   { to: "/employer/jobs", label: "My Job Postings", icon: ListChecks },
   { to: "/employer/jobs/new", label: "Create a Job", icon: Plus },
   { to: "/employer/applications", label: "Applications", icon: Users },
-  { to: "/employer/company", label: "Company Profile", icon: Building2 },
+  { to: "/employer/milestones", label: "Assignments", icon: ListChecks },
+  { to: "/employer/payments", label: "Pending payments", icon: CreditCard },
+  { to: "/employer/ledger", label: "Payment receipts", icon: Receipt },
+  { to: "/employer/profile", label: "Profile", icon: UserRound },
+  { to: "/employer/leaderboard", label: "University rankings", icon: Award },
 ];
 
 function LogoMark() {
@@ -44,10 +55,6 @@ function Layout({ user, onLogout }) {
             </NavLink>
           ))}
         </nav>
-        <button type="button" className="gc-logout" onClick={onLogout}>
-          <LogOut size={16} aria-hidden="true" />
-          <span>Logout</span>
-        </button>
       </aside>
 
       <div className="gc-body">
@@ -55,23 +62,12 @@ function Layout({ user, onLogout }) {
           <p className="gc-brandname">Gig <span>Campus</span></p>
           <span className="gc-divider" aria-hidden="true" />
           <p className="gc-tagline">Find. Apply. Grow.</p>
-          <div className="gc-avatar" title={user?.name} aria-label={`Signed in as ${user?.name}`}>
-            {user?.name?.charAt(0).toUpperCase()}
-          </div>
+          <AccountActions user={user} profilePath="/employer/profile" onLogout={onLogout} />
         </header>
         <main className="gc-main">
           <Outlet />
         </main>
       </div>
-    </div>
-  );
-}
-
-function Placeholder({ title, note }) {
-  return (
-    <div className="gc-page">
-      <h1>{title}</h1>
-      <p className="gc-subtitle">{note}</p>
     </div>
   );
 }
@@ -90,20 +86,43 @@ function EmployersOnly() {
   );
 }
 
+function EmployerDashboard({ user }) {
+  return (
+    <div className="gc-page employer-dashboard">
+      <div className="employer-dashboard-welcome">
+        <div><p className="gc-subtitle">Employer workspace</p><h1>Welcome back, {user?.name}</h1><p>Manage your hiring, track paid work, and meet the next generation of talent.</p></div>
+        <img src={earningsIllustration} alt="Illustration of recorded earnings and payments" />
+      </div>
+      <div className="employer-dashboard-links">
+        <NavLink to="/employer/jobs"><ListChecks size={18} /><strong>Manage job postings</strong><span>Review open, paused, and closed opportunities.</span></NavLink>
+        <NavLink to="/employer/applications"><Users size={18} /><strong>Review applications</strong><span>Keep each candidate's hiring process moving.</span></NavLink>
+        <NavLink to="/employer/milestones"><ListChecks size={18} /><strong>Manage assignments</strong><span>Create staged tasks for hired students.</span></NavLink>
+        <NavLink to="/employer/payments"><CreditCard size={18} /><strong>Pending payments</strong><span>Settle approved tasks and monthly payments.</span></NavLink>
+        <NavLink to="/employer/ledger"><Receipt size={18} /><strong>Payment receipts</strong><span>Record releases and download B2B receipts.</span></NavLink>
+      </div>
+    </div>
+  );
+}
+
 // Mounted at /employer/* in App.jsx
-export default function EmployerApp({ user, onLogout }) {
+export default function EmployerApp({ user, onLogout, onProfileUpdated }) {
   if (user?.role !== "employer") return <EmployersOnly />;
 
   return (
     <Routes>
       <Route element={<Layout user={user} onLogout={onLogout} />}>
-        <Route index element={<Navigate to="jobs" replace />} />
-        <Route path="dashboard" element={<Placeholder title="Dashboard" note="Coming soon." />} />
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<EmployerDashboard user={user} />} />
         <Route path="jobs" element={<MyJobPostings />} />
         <Route path="jobs/new" element={<PostJobFlow />} />
         {/* MODULE 2 / FEATURE 1: Employers review applications and set the status shown to students. */}
         <Route path="applications" element={<EmployerApplications />} />
-        <Route path="company" element={<Placeholder title="Company Profile" note="Coming soon." />} />
+        <Route path="milestones" element={<Milestones user={user} />} />
+        <Route path="payments" element={<PendingPayments />} />
+        <Route path="company" element={<Navigate to="/employer/profile" replace />} />
+        <Route path="profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
+        <Route path="ledger" element={<Ledger user={user} />} />
+        <Route path="leaderboard" element={<Leaderboard />} />
         <Route path="*" element={<Navigate to="jobs" replace />} />
       </Route>
     </Routes>

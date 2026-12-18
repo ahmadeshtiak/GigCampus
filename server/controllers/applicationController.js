@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 const Application = require("../models/Application");
 const { APPLICATION_STATUSES } = require("../models/Application");
 const Gig = require("../models/Gig");
+const Milestone = require("../models/Milestone");
+const Payment = require("../models/Payment");
 
 // ---- Module 2 / Feature 2: ATS Matching Algorithm ----
 const CV = require("../models/CV");
@@ -17,7 +19,7 @@ const HttpError = require("../utils/httpError");
 
 const gigDetails = {
   path: "gigId",
-  select: "title companyName location jobType workMode employerId",
+  select: "title companyName location jobType workMode employerId currency",
 };
 
 // MODULE 2 / FEATURE 1: Load the signed-in student's applications for the Kanban board.
@@ -244,6 +246,18 @@ const updateApplicationStatus = asyncHandler(async (req, res) => {
   const gig = await Gig.findOne({ _id: application.gigId, employerId: req.user.userId }).select("_id");
   if (!gig) throw new HttpError(404, "Application not found.");
 
+  if (application.status === "Hired" && status !== "Hired") {
+    const [hasAssignments, hasPayments] = await Promise.all([
+      Milestone.exists({ applicationId: application._id }),
+      Payment.exists({ applicationId: application._id }),
+    ]);
+    if (hasAssignments || hasPayments) {
+      throw new HttpError(409, "A hire with assigned work or payment records cannot be moved out of Hired.");
+    }
+  }
+
+  if (status === "Hired" && !application.hiredAt) application.hiredAt = new Date();
+  if (application.status === "Hired" && status !== "Hired") application.hiredAt = null;
   application.status = status;
   await application.save();
   await application.populate(gigDetails);

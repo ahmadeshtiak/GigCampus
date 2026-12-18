@@ -6,12 +6,15 @@ const authMiddleware = require("../middleware/authMiddleware");
 const { requireEmployer } = require("../middleware/requireEmployer");
 const { requireStudent } = require("../middleware/requireStudent");
 const { errorHandler } = require("../middleware/errorHandler");
+const HttpError = require("../utils/httpError");
 const {
   createMilestone,
   getEmployerMilestones,
   getStudentMilestones,
   getMilestoneById,
   uploadMilestoneFile,
+  downloadMilestoneFile,
+  updateSubtask,
   updateMilestoneStatus,
 } = require("../controllers/milestoneController");
 
@@ -46,7 +49,7 @@ const fileFilter = (req, file, cb) => {
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error("Invalid file type. Only PDF, ZIP, DOCX, and images are allowed."), false);
+    cb(new HttpError(400, "Invalid file type. Upload a PDF, ZIP, DOCX, or image."), false);
   }
 };
 
@@ -60,9 +63,11 @@ router.use(authMiddleware);
 
 router.get("/employer", requireEmployer, getEmployerMilestones);
 router.get("/student", requireStudent, getStudentMilestones);
+router.get("/:id/file", downloadMilestoneFile);
 router.get("/:id", getMilestoneById);
 router.post("/", requireEmployer, createMilestone);
 router.post("/:id/upload", requireStudent, upload.single("file"), uploadMilestoneFile);
+router.patch("/:id/subtasks/:subtaskId", requireStudent, updateSubtask);
 router.patch("/:id/status", requireEmployer, updateMilestoneStatus);
 
 router.use(errorHandler);

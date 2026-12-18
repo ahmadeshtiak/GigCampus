@@ -794,6 +794,70 @@
   color: #4033bb;
 }
 
+.landing-impact {
+  width: min(1120px, calc(100% - 64px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
+  align-items: center;
+  gap: 48px;
+  margin: 76px auto;
+  padding: 28px;
+  border: 1px solid #e8e7f4;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #f8f7ff, #fff 62%);
+}
+
+.landing-impact-art {
+  position: relative;
+  min-width: 0;
+  padding: 0 16px 30px 0;
+}
+
+.landing-impact-campus {
+  width: 100%;
+  display: block;
+  border-radius: 18px;
+}
+
+.landing-impact-earnings {
+  position: absolute;
+  right: -14px;
+  bottom: 0;
+  width: 42%;
+  border: 6px solid #fff;
+  border-radius: 17px;
+  box-shadow: 0 12px 30px #22214a20;
+}
+
+.landing-impact-copy {
+  position: relative;
+  min-height: 250px;
+  padding: 18px 105px 18px 0;
+}
+
+.landing-impact-copy h2 {
+  margin: 12px 0;
+  color: #192342;
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -1.3px;
+}
+
+.landing-impact-copy p {
+  margin: 0 0 20px;
+  color: #6b748c;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.landing-impact-copy > img {
+  position: absolute;
+  right: -12px;
+  bottom: 0;
+  width: 110px;
+  opacity: .9;
+}
+
 .landing-cta {
   position: relative;
   overflow: hidden;
@@ -922,6 +986,24 @@
     grid-template-columns: auto minmax(180px, 1fr) minmax(200px, 0.9fr);
     gap: 18px;
     padding: 25px;
+  }
+
+  .landing-impact {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin: 48px auto;
+    padding: 18px;
+  }
+
+  .landing-impact-copy {
+    min-height: 0;
+    padding: 10px 0 95px;
+  }
+
+  .landing-impact-copy > img {
+    right: 0;
+    bottom: -5px;
+    width: 95px;
   }
 }
 

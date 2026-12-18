@@ -4,6 +4,12 @@ const mongoose = require("mongoose");
 // Router-level error handler for the gig posting routes (mounted at the end of routes/gigRoutes.js).
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ message: "The uploaded file exceeds the allowed size." });
+  }
+  if (err.name === "MulterError") {
+    return res.status(400).json({ message: "The uploaded file could not be accepted." });
+  }
   if (err instanceof ZodError) {
     return res.status(422).json({
       message: "Some fields need attention.",

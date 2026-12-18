@@ -21,7 +21,10 @@ const profile = {
   lastSyncedAt: new Date("2026-01-02"),
 };
 
-User.findById = async () => user;
+User.findById = () => ({
+  select: async () => ({ isBanned: false, tokenVersion: 0 }),
+  then: (resolve, reject) => Promise.resolve(user).then(resolve, reject),
+});
 GitHubService.prototype.syncGitHubProfile = async (username, token) => {
   assert.equal(username, "octocat");
   assert.equal(token, "temporary-github-token");

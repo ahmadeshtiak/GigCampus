@@ -32,6 +32,8 @@ const applicationSchema = new mongoose.Schema(
       default: "Applied",
     },
 
+    hiredAt: { type: Date, default: null },
+
     // ---- Module 2 / Feature 2: ATS Matching Algorithm ----
 
     // AI-generated compatibility score (0-100).
@@ -86,6 +88,7 @@ applicationSchema.index({ gigId: 1, createdAt: -1 });
 
 // ATS ranking: highest match scores first.
 applicationSchema.index({ gigId: 1, matchScore: -1 });
+applicationSchema.index({ gigId: 1, status: 1, hiredAt: 1 });
 
 module.exports = mongoose.model("Application", applicationSchema);
 module.exports.APPLICATION_STATUSES = APPLICATION_STATUSES;

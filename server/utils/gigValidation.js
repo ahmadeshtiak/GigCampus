@@ -26,6 +26,10 @@ const gigFields = z.object({
   companyName: optStr(120),
   description: z.string().trim().min(10, "Description is required").max(8000),
   shortDescription: optStr(300),
+  coverImage: z.string()
+    .max(550000)
+    .regex(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, "Use a JPEG, PNG, or WebP image.")
+    .optional(),
   skills: strList(20, 40).optional(),
   category: z.enum(E.CATEGORIES).optional(),
   tags: strList(15, 40).optional(),

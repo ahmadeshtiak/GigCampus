@@ -15,13 +15,15 @@ const gigRoutes = require("./routes/gigRoutes");  // Imports the gig posting and
 const githubRoutes = require("./routes/githubRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const milestoneRoutes = require("./routes/milestoneRoutes");
+const profileRoutes = require("./routes/profileRoutes");
+const ledgerRoutes = require("./routes/ledgerRoutes");
+const leaderboardRoutes = require("./routes/leaderboardRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
-
-app.use("/uploads/milestones", express.static("uploads/milestones"));
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: "MongoDB" });
@@ -38,6 +40,10 @@ app.use("/api/github", githubRoutes);
 // MODULE 2 / FEATURE 1: Mount application tracking and employer status update endpoints.
 app.use("/api/applications", applicationRoutes);
 app.use("/api/milestones", milestoneRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/ledger", ledgerRoutes);
+app.use("/api/leaderboard", leaderboardRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.get("/api/demo/student", async (_req, res) => {
   try {

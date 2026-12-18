@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, Clock, Download, FileText, Plus, RefreshCw, Upload, X } from "lucide-react";
+import { Check, Clock, Download, FileText, ListChecks, Plus, RefreshCw, Upload, X, Receipt } from "lucide-react";
 import api from "../../services/api";
+import { Link, useLocation } from "react-router-dom";
 import "./milestones.css";
 
-const STATUSES = ["Pending", "Submitted", "Approved", "Revision Requested"];
 const STATUS_COLORS = {
   "Pending": "#5366da",
   "Submitted": "#b67713",
@@ -29,19 +29,28 @@ const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Something went wrong. Please try again.";
 
 export function Milestones({ user }) {
+  const location = useLocation();
+  const selectedApplicationId = location.state?.applicationId || "";
+  const [minimumDueDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [milestones, setMilestones] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [paidMilestoneIds, setPaidMilestoneIds] = useState([]);
+  const [hiredApplications, setHiredApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showCreateForm, setShowCreateForm] = useState(Boolean(selectedApplicationId));
   const [selectedMilestone, setSelectedMilestone] = useState(null);
   const [formData, setFormData] = useState({
-    applicationId: "",
+    applicationId: selectedApplicationId,
     title: "",
     description: "",
     dueDate: "",
+    paymentAmount: "",
+    subtasks: [{ title: "", description: "", dueDate: "" }],
   });
   const [uploadFile, setUploadFile] = useState(null);
+  const [submissionNote, setSubmissionNote] = useState("");
   const [uploadingId, setUploadingId] = useState("");
   const [reviewData, setReviewData] = useState({
     status: "",
@@ -55,8 +64,27 @@ export function Milestones({ user }) {
     if (background) setRefreshing(true);
     try {
       const endpoint = isEmployer ? "/milestones/employer" : "/milestones/student";
-      const { data } = await api.get(endpoint);
-      setMilestones(data.milestones);
+      const paymentEndpoint = isEmployer ? "/ledger/employer/payments" : "/ledger/student/payments";
+      const requests = [
+        api.get(endpoint),
+        api.get(paymentEndpoint),
+      ];
+      if (isEmployer) requests.push(api.get("/applications/employer"), api.get("/ledger/employer"));
+      const responses = await Promise.all(requests);
+      setMilestones(responses[0].data.milestones);
+      setPayments(responses[1].data.payments);
+      if (isEmployer) {
+        setHiredApplications(responses[2].data.applications
+          .filter((application) => application.status === "Hired")
+          .map((application) => ({
+            _id: application._id,
+            gig: application.gigId,
+            student: application.studentId,
+          })));
+        setPaidMilestoneIds(responses[3].data.entries
+          .map((entry) => String(entry.milestoneId?._id || entry.milestoneId))
+          .filter(Boolean));
+      }
       setError("");
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -69,10 +97,27 @@ export function Milestones({ user }) {
   useEffect(() => {
     let active = true;
     const endpoint = isEmployer ? "/milestones/employer" : "/milestones/student";
-    api.get(endpoint)
-      .then(({ data }) => {
+    const paymentEndpoint = isEmployer ? "/ledger/employer/payments" : "/ledger/student/payments";
+    const requests = [api.get(endpoint), api.get(paymentEndpoint)];
+    if (isEmployer) requests.push(api.get("/applications/employer"), api.get("/ledger/employer"));
+    Promise.all(requests)
+      .then((responses) => {
         if (!active) return;
-        setMilestones(data.milestones);
+        setMilestones(responses[0].data.milestones);
+        setPayments(responses[1].data.payments);
+        if (isEmployer) {
+          setHiredApplications(responses[2].data.applications
+            .filter((application) => application.status === "Hired")
+            .map((application) => ({
+              _id: application._id,
+              gig: application.gigId,
+              student: application.studentId,
+            })));
+          setPaidMilestoneIds(responses[3].data.entries
+            .map((entry) => String(entry.milestoneId?._id || entry.milestoneId))
+            .filter(Boolean));
+        }
+        setError("");
       })
       .catch((requestError) => {
         if (active) setError(getErrorMessage(requestError));
@@ -93,7 +138,14 @@ export function Milestones({ user }) {
       const { data } = await api.post("/milestones", formData);
       setMilestones((current) => [data.milestone, ...current]);
       setShowCreateForm(false);
-      setFormData({ applicationId: "", title: "", description: "", dueDate: "" });
+      setFormData({
+        applicationId: "",
+        title: "",
+        description: "",
+        dueDate: "",
+        paymentAmount: "",
+        subtasks: [{ title: "", description: "", dueDate: "" }],
+      });
     } catch (requestError) {
       setError(getErrorMessage(requestError));
     } finally {
@@ -102,22 +154,40 @@ export function Milestones({ user }) {
   };
 
   const handleFileUpload = async (milestoneId) => {
-    if (!uploadFile) return;
     setUploadingId(milestoneId);
     setError("");
     try {
       const formData = new FormData();
-      formData.append("file", uploadFile);
+      if (uploadFile) formData.append("file", uploadFile);
+      formData.append("submissionNote", submissionNote);
       const { data } = await api.post(`/milestones/${milestoneId}/upload`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setMilestones((current) => current.map((m) => m._id === milestoneId ? data.milestone : m));
       setUploadFile(null);
+      setSubmissionNote("");
       setSelectedMilestone(null);
     } catch (requestError) {
       setError(getErrorMessage(requestError));
     } finally {
       setUploadingId("");
+    }
+  };
+
+  const handleFileDownload = async (milestone) => {
+    setError("");
+    try {
+      const { data } = await api.get(`/milestones/${milestone._id}/file`, { responseType: "blob" });
+      const objectUrl = window.URL.createObjectURL(data);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = milestone.submittedFile.originalFilename || "assignment-deliverable";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
     }
   };
 
@@ -127,6 +197,10 @@ export function Milestones({ user }) {
     try {
       const { data } = await api.patch(`/milestones/${milestoneId}/status`, reviewData);
       setMilestones((current) => current.map((m) => m._id === milestoneId ? data.milestone : m));
+      if (reviewData.status === "Approved") {
+        const { data: paymentData } = await api.get("/ledger/employer/payments");
+        setPayments(paymentData.payments);
+      }
       setSelectedMilestone(null);
       setReviewData({ status: "", employerFeedback: "" });
     } catch (requestError) {
@@ -136,10 +210,30 @@ export function Milestones({ user }) {
     }
   };
 
-  const hiredApplications = milestones
-    .filter((m) => m.applicationId?.status === "Hired")
-    .map((m) => ({ _id: m.applicationId._id, gig: m.gigId, student: m.studentId }))
-    .filter((app, index, self) => index === self.findIndex((a) => a._id === app._id));
+  const handleSubtaskToggle = async (milestone, subtask, completed) => {
+    setBusyId(subtask._id);
+    setError("");
+    try {
+      const { data } = await api.patch(
+        `/milestones/${milestone._id}/subtasks/${subtask._id}`,
+        { completed }
+      );
+      setMilestones((current) => current.map((item) => item._id === milestone._id ? data.milestone : item));
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const updateFormSubtask = (index, field, value) => {
+    setFormData((current) => ({
+      ...current,
+      subtasks: current.subtasks.map((subtask, subtaskIndex) =>
+        subtaskIndex === index ? { ...subtask, [field]: value } : subtask
+      ),
+    }));
+  };
 
   return (
     <div className="page milestones-page">
@@ -213,12 +307,78 @@ export function Milestones({ user }) {
               <label>Due date
                 <input
                   type="date"
+                  min={minimumDueDate}
                   value={formData.dueDate}
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
                   required
                 />
               </label>
+              <label>Payment amount ({hiredApplications.find((app) => app._id === formData.applicationId)?.gig?.currency || "BDT"})
+                <input
+                  type="number"
+                  min="0"
+                  max="100000000"
+                  step="0.01"
+                  value={formData.paymentAmount}
+                  onChange={(e) => setFormData({ ...formData, paymentAmount: e.target.value })}
+                  required
+                />
+              </label>
             </div>
+            <section className="milestone-subtask-editor">
+              <div className="milestone-subtask-editor-head">
+                <div><h3>Subtasks</h3><p>Students complete these before submitting the stage.</p></div>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => setFormData((current) => ({
+                    ...current,
+                    subtasks: [...current.subtasks, { title: "", description: "", dueDate: "" }],
+                  }))}
+                  disabled={formData.subtasks.length >= 20}
+                ><Plus size={14} /> Add subtask</button>
+              </div>
+              {formData.subtasks.map((subtask, index) => (
+                <div className="milestone-subtask-edit-row" key={`subtask-${index}`}>
+                  <label>Subtask {index + 1}
+                    <input
+                      value={subtask.title}
+                      maxLength={120}
+                      onChange={(e) => updateFormSubtask(index, "title", e.target.value)}
+                      placeholder="e.g., Create the wireframes"
+                      required
+                    />
+                  </label>
+                  <label>Details
+                    <input
+                      value={subtask.description}
+                      maxLength={500}
+                      onChange={(e) => updateFormSubtask(index, "description", e.target.value)}
+                      placeholder="Optional instructions"
+                    />
+                  </label>
+                  <label>Deadline (optional)
+                    <input
+                      type="date"
+                      value={subtask.dueDate}
+                      max={formData.dueDate || undefined}
+                      onChange={(e) => updateFormSubtask(index, "dueDate", e.target.value)}
+                    />
+                  </label>
+                  {formData.subtasks.length > 1 && (
+                    <button
+                      type="button"
+                      className="milestone-remove-subtask"
+                      aria-label={`Remove subtask ${index + 1}`}
+                      onClick={() => setFormData((current) => ({
+                        ...current,
+                        subtasks: current.subtasks.filter((_, subtaskIndex) => subtaskIndex !== index),
+                      }))}
+                    ><X size={15} /></button>
+                  )}
+                </div>
+              ))}
+            </section>
             <div className="milestone-form-actions">
               <button type="button" className="button secondary" onClick={() => setShowCreateForm(false)}>Cancel</button>
               <button type="submit" className="button primary" disabled={busyId === "create"}>
@@ -261,6 +421,45 @@ export function Milestones({ user }) {
                 </span>
               </div>
               <p className="milestone-description">{milestone.description}</p>
+              {milestone.subtasks?.length > 0 && (
+                <section className="milestone-subtasks">
+                  <h4><ListChecks size={15} /> Subtasks</h4>
+                  {milestone.subtasks.map((subtask) => (
+                    <label className={`milestone-subtask${subtask.completedAt ? " is-complete" : ""}`} key={subtask._id}>
+                      {!isEmployer && ["Pending", "Revision Requested"].includes(milestone.status) ? (
+                        <input
+                          type="checkbox"
+                          checked={Boolean(subtask.completedAt)}
+                          disabled={Boolean(busyId)}
+                          onChange={(event) => handleSubtaskToggle(milestone, subtask, event.target.checked)}
+                        />
+                      ) : <span className="milestone-subtask-check">{subtask.completedAt ? <Check size={13} /> : "•"}</span>}
+                      <span><strong>{subtask.title}</strong>{subtask.description && <small>{subtask.description}</small>}{subtask.dueDate && <small>Due {formatDate(subtask.dueDate)}</small>}</span>
+                    </label>
+                  ))}
+                </section>
+              )}
+              {milestone.paymentAmount > 0 && (
+                <div className="milestone-payment-summary">
+                  <span>Stage payment</span>
+                  <strong>{milestone.gigId?.currency || "BDT"} {Number(milestone.paymentAmount).toLocaleString()}</strong>
+                  {(() => {
+                    const payment = payments.find((item) =>
+                      item.type === "milestone" &&
+                      String(item.milestoneId?._id || item.milestoneId) === milestone._id
+                    );
+                    const paymentStatus = payment?.status ||
+                      (paidMilestoneIds.includes(milestone._id) ? "Paid" :
+                        (milestone.status === "Approved" ? "Payment pending" : "Due after approval"));
+                    return <span className={`milestone-payment-status${paymentStatus === "Paid" ? " is-paid" : ""}`}>
+                      {paymentStatus}
+                    </span>;
+                  })()}
+                </div>
+              )}
+              {milestone.submissionNote && (
+                <div className="milestone-submission-note"><strong>Student submission:</strong> {milestone.submissionNote}</div>
+              )}
               <div className="milestone-card-footer">
                 <div className="milestone-dates">
                   <span className="milestone-date">
@@ -273,14 +472,9 @@ export function Milestones({ user }) {
                   )}
                 </div>
                 {milestone.submittedFile?.fileUrl && (
-                  <a
-                    href={milestone.submittedFile.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="milestone-download-link"
-                  >
+                  <button type="button" className="milestone-download-link" onClick={() => handleFileDownload(milestone)}>
                     <Download size={14} /> {milestone.submittedFile.originalFilename}
-                  </a>
+                  </button>
                 )}
               </div>
               {milestone.employerFeedback && (
@@ -289,13 +483,13 @@ export function Milestones({ user }) {
                 </div>
               )}
               <div className="milestone-card-actions">
-                {!isEmployer && milestone.status === "Pending" && (
+                {!isEmployer && ["Pending", "Revision Requested"].includes(milestone.status) && (
                   <button
                     type="button"
                     className="button primary"
                     onClick={() => setSelectedMilestone(milestone._id)}
                   >
-                    <Upload size={14} /> Upload file
+                    <Upload size={14} /> {milestone.status === "Pending" ? "Submit assignment" : "Resubmit assignment"}
                   </button>
                 )}
                 {isEmployer && milestone.status === "Submitted" && (
@@ -310,22 +504,21 @@ export function Milestones({ user }) {
                     <Check size={14} /> Review
                   </button>
                 )}
-                {isEmployer && milestone.status === "Revision Requested" && (
-                  <button
-                    type="button"
-                    className="button primary"
-                    onClick={() => {
-                      setSelectedMilestone(milestone._id);
-                      setReviewData({ status: "Approved", employerFeedback: milestone.employerFeedback || "" });
-                    }}
-                  >
-                    <Check size={14} /> Update review
-                  </button>
+                {isEmployer && milestone.status === "Approved" && milestone.paymentAmount > 0 && (
+                  <Link className="button secondary" to="/employer/payments"><Receipt size={14} /> Manage payment</Link>
                 )}
+                {!isEmployer && payments.some((item) =>
+                  item.type === "milestone" &&
+                  String(item.milestoneId?._id || item.milestoneId) === milestone._id &&
+                  item.status !== "Paid"
+                ) && <Link className="button secondary" to="/ledger"><Receipt size={14} /> Confirm payment</Link>}
               </div>
               {selectedMilestone === milestone._id && !isEmployer && (
                 <div className="milestone-upload-form">
-                  <label className="full-width">Select file (PDF, ZIP, DOCX, images up to 10MB)
+                  <label className="full-width">Submission note
+                    <textarea value={submissionNote} onChange={(event) => setSubmissionNote(event.target.value)} maxLength={2000} rows={3} placeholder="Summarize your work or provide a handoff note" />
+                  </label>
+                  <label className="full-width">Attach deliverable (optional; PDF, ZIP, DOCX, images up to 10MB)
                     <input
                       type="file"
                       accept=".pdf,.zip,.docx,.doc,.jpg,.jpeg,.png,.gif"
@@ -338,9 +531,9 @@ export function Milestones({ user }) {
                       type="button"
                       className="button primary"
                       onClick={() => handleFileUpload(milestone._id)}
-                      disabled={!uploadFile || uploadingId === milestone._id}
+                      disabled={(!uploadFile && !submissionNote.trim()) || (milestone.subtasks || []).some((subtask) => !subtask.completedAt) || uploadingId === milestone._id}
                     >
-                      {uploadingId === milestone._id ? "Uploading..." : "Submit"}
+                      {uploadingId === milestone._id ? "Submitting..." : "Submit for review"}
                     </button>
                   </div>
                 </div>

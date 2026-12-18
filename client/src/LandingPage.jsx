@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./LandingPage.css";
+import campusIllustration from "./assets/campus-hero.svg";
+import earningsIllustration from "./assets/earnings-card.svg";
+import universityIllustration from "./assets/university-card.svg";
 
 const studentFeatures = [
   {
@@ -125,6 +128,7 @@ export default function LandingPage() {
             <a href="#for-students">For students</a>
             <a href="#for-employers">For employers</a>
             <a href="#how-it-works">How it works</a>
+            <Link to="/leaderboard">University leaderboard</Link>
           </nav>
           <div className="landing-header-actions">
             <Link className="landing-login-link" to="/login">Log in</Link>
@@ -204,6 +208,20 @@ export default function LandingPage() {
                 <p>See each application’s latest status and know what needs your attention.</p>
               </article>
             </div>
+          </div>
+        </section>
+
+        <section className="landing-impact">
+          <div className="landing-impact-art">
+            <img className="landing-impact-campus" src={campusIllustration} alt="Students building projects and careers on campus" />
+            <img className="landing-impact-earnings" src={earningsIllustration} alt="An illustrated student payment record" />
+          </div>
+          <div className="landing-impact-copy">
+            <span className="landing-section-label">Real progress, together</span>
+            <h2>Talent that lifts a whole campus.</h2>
+            <p>Students build experience and earnings while employers meet emerging talent. Our public university leaderboard celebrates the communities behind that progress.</p>
+            <Link className="landing-button" to="/leaderboard">Explore university rankings <ArrowRight size={16} /></Link>
+            <img src={universityIllustration} alt="" aria-hidden="true" />
           </div>
         </section>
 

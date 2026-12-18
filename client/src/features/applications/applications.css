@@ -334,6 +334,20 @@
   background: #fff;
 }
 
+.explore-gig-card.has-cover {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) auto;
+}
+
+.explore-gig-cover {
+  width: 108px;
+  height: 88px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.explore-gig-info { min-width: 0; }
+
 .explore-gig-card h2 {
   margin: 4px 0;
   color: var(--ink);
@@ -431,6 +445,15 @@
     flex-direction: column;
     gap: 12px;
     padding: 16px;
+  }
+
+  .explore-gig-card.has-cover {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+
+  .explore-gig-cover {
+    width: 80px;
+    height: 75px;
   }
 }
 

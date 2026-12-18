@@ -176,12 +176,15 @@
   gap: 5px;
   padding: 6px 10px;
   border-radius: 7px;
+  border: 0;
+  font: inherit;
   color: var(--primary);
   background: #efefff;
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
   transition: background 0.15s;
+  cursor: pointer;
 }
 
 .milestone-download-link:hover {
@@ -432,5 +435,187 @@
 @media (prefers-reduced-motion: reduce) {
   .milestones-spin {
     animation-duration: 0.01ms;
+  }
+}
+.milestone-subtask-editor {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e3e7f0;
+  border-radius: 9px;
+  background: #fafbfe;
+}
+
+.milestone-subtask-editor-head,
+.milestone-subtask-edit-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.milestone-subtask-editor-head {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.milestone-subtask-editor h3,
+.milestone-subtasks h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.milestone-subtask-editor p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.milestone-subtask-edit-row label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  color: #71798a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.milestone-subtask-edit-row input,
+.milestone-upload-form > label textarea {
+  min-height: 38px;
+  border: 1px solid #e2e5ec;
+  border-radius: 7px;
+  padding: 9px 10px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+}
+
+.milestone-remove-subtask {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid #f1caca;
+  border-radius: 7px;
+  color: #a63e3e;
+  background: #fff5f4;
+  cursor: pointer;
+}
+
+.milestone-subtasks {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.milestone-subtasks h4 {
+  margin-bottom: 2px;
+}
+
+.milestone-subtask {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid #e8ebf2;
+  border-radius: 8px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.milestone-subtask input {
+  margin: 2px 0 0;
+  accent-color: var(--primary);
+}
+
+.milestone-subtask > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.milestone-subtask small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.milestone-subtask.is-complete {
+  border-color: #cfe8d7;
+  color: #217648;
+  background: #f3fbf5;
+}
+
+.milestone-subtask-check {
+  width: 16px;
+  color: #13834b;
+  text-align: center;
+}
+
+.milestone-payment-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #475569;
+  background: #f3f6fb;
+  font-size: 12px;
+}
+
+.milestone-payment-summary strong {
+  color: var(--ink);
+}
+
+.milestone-payment-status {
+  margin-left: auto;
+  color: #94620a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.milestone-payment-status.is-paid {
+  color: #15803d;
+}
+
+.milestone-submission-note {
+  margin: 10px 0;
+  border-left: 3px solid #aeb8d4;
+  padding: 8px 10px;
+  color: #536078;
+  background: #f8f9fc;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.milestone-upload-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #71798a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.milestone-upload-form > label textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .milestone-subtask-editor-head,
+  .milestone-subtask-edit-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .milestone-remove-subtask {
+    align-self: flex-end;
   }
 }

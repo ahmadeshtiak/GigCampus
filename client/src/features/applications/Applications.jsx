@@ -281,8 +281,9 @@ export function ExploreGigs() {
       ) : (
         <div className="explore-gig-list">
           {gigs.map((gig) => (
-            <article className="explore-gig-card" key={gig._id}>
-              <div>
+            <article className={`explore-gig-card${gig.coverImage ? " has-cover" : ""}`} key={gig._id}>
+              {gig.coverImage && <img className="explore-gig-cover" src={gig.coverImage} alt={`${gig.title} cover`} />}
+              <div className="explore-gig-info">
                 <p className="explore-gig-company">{gig.companyName || gig.employerId?.name || "GigCampus employer"}</p>
                 <h2>{gig.title}</h2>
                 <p className="explore-gig-description">{gig.shortDescription || gig.description}</p>
