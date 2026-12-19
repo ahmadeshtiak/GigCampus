@@ -20,6 +20,9 @@ const ledgerRoutes = require("./routes/ledgerRoutes");
 const leaderboardRoutes = require("./routes/leaderboardRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 
+// MODULE 3 / FEATURE 3: Import digital contract routes [23101024]
+const contractRoutes = require("./routes/contractRoutes");
+
 const app = express();
 
 app.use(cors());
@@ -44,6 +47,9 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/ledger", ledgerRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/admin", adminRoutes);
+
+// MODULE 3 / FEATURE 3: Register digital contract API endpoints [23101024]
+app.use("/api/contracts", contractRoutes);
 
 app.get("/api/demo/student", async (_req, res) => {
   try {

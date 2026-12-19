@@ -30,6 +30,10 @@ import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx cont
 import GitHubPortfolio from "./GitHubPortfolio";
 import { ApplicationBoard, ExploreGigs } from "./features/applications/Applications";
 import { Milestones } from "./features/milestones/Milestones";
+
+// MODULE 3 / FEATURE 3: Import digital contract interface [23101024]
+import Contracts from "./features/contracts/Contracts";
+
 import Profile from "./features/profile/Profile";
 import Ledger from "./features/ledger/Ledger";
 import Leaderboard from "./features/leaderboard/Leaderboard";
@@ -107,6 +111,11 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
             <Check size={18} /> Milestones
           </NavLink>
 
+          {/* MODULE 3 / FEATURE 3: Student contract navigation [23101024] */}
+          <NavLink to="/contracts" className="nav-item">
+            <ListChecks size={18} /> Digital Contracts
+          </NavLink>
+
           {/*adding save search option to the dashboard on the leftside bar [by-23101024] */}
           <NavLink to="/saved-searches" className="nav-item"> {/*Creates clickable navigation link & Specifies which page to open when clicked [by-23101024]*/}
             <Save size={18} />Saved Searches {/*Saved Searches icon/text size=18 [by-23101024] */}
@@ -157,6 +166,9 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           {/* MODULE 2 / FEATURE 1: Show application statuses for the signed-in student. */}
           <Route path="/applications" element={<ApplicationBoard />} />
           <Route path="/milestones" element={<Milestones user={user} />} />
+
+          {/* MODULE 3 / FEATURE 3: Student digital contract workspace [23101024] */}
+          <Route path="/contracts" element={<Contracts user={user} />} />
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
           <Route path="/profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />

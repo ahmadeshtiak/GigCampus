@@ -9,6 +9,10 @@ import AccountActions from "../profile/AccountActions";
 import Ledger from "../ledger/Ledger";
 import PendingPayments from "../ledger/PendingPayments";
 import { Milestones } from "../milestones/Milestones";
+
+// MODULE 3 / FEATURE 3: Import employer contract workspace [23101024]
+import Contracts from "../contracts/Contracts";
+
 import Leaderboard from "../leaderboard/Leaderboard";
 import earningsIllustration from "../../assets/earnings-card.svg";
 import "./gigs.css";
@@ -19,6 +23,10 @@ const NAV = [
   { to: "/employer/jobs/new", label: "Create a Job", icon: Plus },
   { to: "/employer/applications", label: "Applications", icon: Users },
   { to: "/employer/milestones", label: "Assignments", icon: ListChecks },
+
+  // MODULE 3 / FEATURE 3: Employer contract navigation [23101024]
+  { to: "/employer/contracts", label: "Digital Contracts", icon: ListChecks },
+
   { to: "/employer/payments", label: "Pending payments", icon: CreditCard },
   { to: "/employer/ledger", label: "Payment receipts", icon: Receipt },
   { to: "/employer/profile", label: "Profile", icon: UserRound },
@@ -118,6 +126,8 @@ export default function EmployerApp({ user, onLogout, onProfileUpdated }) {
         {/* MODULE 2 / FEATURE 1: Employers review applications and set the status shown to students. */}
         <Route path="applications" element={<EmployerApplications />} />
         <Route path="milestones" element={<Milestones user={user} />} />
+        {/* MODULE 3 / FEATURE 3: Employer digital contract workspace [23101024] */}
+        <Route path="contracts" element={<Contracts user={user} />} />
         <Route path="payments" element={<PendingPayments />} />
         <Route path="company" element={<Navigate to="/employer/profile" replace />} />
         <Route path="profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
