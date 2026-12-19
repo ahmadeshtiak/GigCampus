@@ -135,7 +135,7 @@ const notifyMatchingStudents = async (gig) => {
           .map((name) => `<li>${escapeHtml(name)}</li>`)
           .join("");
 
-        // Sends an email through the existing Resend email service.
+        // Sends an email through the configured email provider (Resend or Brevo).
         await sendEmail({
           to: user.email,
           subject: `New gig matching your saved search: ${gig.title}`,

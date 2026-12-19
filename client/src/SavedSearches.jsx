@@ -1,6 +1,166 @@
-
 import React, { useEffect, useState } from "react";
 import api from "./services/api"; // Imports the existing Axios API configuration which automatically attaches the logged-in user's JWT authentication token to requests [by -23101024]
+
+import {
+  JOB_TYPES,
+  WORK_MODES,
+  EXPERIENCE_LEVELS,
+} from "./features/gigs/lib/jobOptions";
+
+// Reusable removable tag input for saved search criteria [by -23101024]
+function SearchTagInput({
+  field,
+  label,
+  value,
+  onChange,
+  placeholder,
+  suggestions = [],
+  styles,
+}) {
+  const [text, setText] = useState("");
+
+  // Converts the existing comma-separated form value into individual tags [by -23101024]
+  const tags = (value || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  // Adds new tags and prevents case-insensitive duplicate values [by -23101024]
+  const addTags = (rawText = text) => {
+    const newTags = rawText
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    const updatedTags = [...tags];
+
+    newTags.forEach((tag) => {
+      const alreadyExists = updatedTags.some(
+        (existing) =>
+          existing.toLowerCase() === tag.toLowerCase()
+      );
+
+      if (!alreadyExists) {
+        updatedTags.push(tag);
+      }
+    });
+
+    if (updatedTags.length !== tags.length) {
+      onChange(updatedTags.join(", "));
+    }
+
+    setText("");
+  };
+
+  // Removes the selected tag when its X button is clicked [by -23101024]
+  const removeTag = (tagToRemove) => {
+    const updatedTags = tags.filter(
+      (tag) => tag !== tagToRemove
+    );
+
+    onChange(updatedTags.join(", "));
+  };
+
+  return (
+    <div>
+      <label
+        htmlFor={`saved-search-${field}`}
+        style={styles.label}
+      >
+        {label}
+      </label>
+
+      {/* Displays the selected criteria as removable tags [by -23101024] */}
+      {tags.length > 0 && (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "7px",
+            marginTop: "8px",
+          }}
+        >
+          {tags.map((tag, index) => (
+            <span
+              key={`${tag}-${index}`}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#eaf1fe",
+                color: "#2563eb",
+                padding: "5px 11px",
+                borderRadius: "20px",
+                fontSize: "13px",
+                maxWidth: "100%",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {tag}
+
+              <button
+                type="button"
+                onClick={() => removeTag(tag)}
+                aria-label={`Remove ${tag} from ${label}`}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: "#2563eb",
+                  cursor: "pointer",
+                  fontSize: "16px",
+                  lineHeight: "1",
+                  padding: "0",
+                }}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Allows students to add tags using Enter, commas or by leaving the input field [by -23101024] */}
+      <input
+        id={`saved-search-${field}`}
+        style={styles.input}
+        value={text}
+        placeholder={placeholder}
+        list={
+          suggestions.length > 0
+            ? `saved-search-options-${field}`
+            : undefined
+        }
+        onChange={(e) => {
+          const inputValue = e.target.value;
+
+          if (inputValue.includes(",")) {
+            addTags(inputValue);
+          } else {
+            setText(inputValue);
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return;
+
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            addTags();
+          }
+        }}
+        onBlur={() => addTags()}
+      />
+
+      {/* Displays suggestions using the existing employer gig posting options [by -23101024] */}
+      {suggestions.length > 0 && (
+        <datalist id={`saved-search-options-${field}`}>
+          {suggestions.map((option) => (
+            <option key={option} value={option} />
+          ))}
+        </datalist>
+      )}
+    </div>
+  );
+}
 
 const emptyForm = {
   name: "",
@@ -30,7 +190,6 @@ function SavedSearches() {
       setError("");
 
       const response = await api.get("/saved-searches");
-
       setSearches(response.data.savedSearches || []);
     } catch (err) {
       setError(
@@ -56,7 +215,15 @@ function SavedSearches() {
     }));
   };
 
-  // Converts comma-separated text inputs into arrays before saving them to MongoDB [by -23101024]
+  // Updates the saved search form when tags are added or removed [by -23101024]
+  const handleTagChange = (field, value) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  // Converts comma-separated form values into arrays before saving them to MongoDB [by -23101024]
   const toArray = (value) =>
     value.split(",").map((item) => item.trim()).filter(Boolean);
 
@@ -148,7 +315,6 @@ function SavedSearches() {
 
       // Sends an authenticated DELETE request to remove the selected saved search from MongoDB [by -23101024]
       await api.delete(`/saved-searches/${id}`);
-
       setMessage("Saved search deleted successfully!");
 
       if (editingId === id) {
@@ -283,42 +449,55 @@ function SavedSearches() {
             placeholder="e.g. React Developer"
           />
 
-          <label style={styles.label}>Skills (comma separated)</label>
-          <input
-            style={styles.input}
-            name="skills"
+          {/* Allows students to enter preferred skills as removable tags [by -23101024] */}
+          <SearchTagInput
+            field="skills"
+            label="Skills"
             value={form.skills}
-            onChange={handleChange}
-            placeholder="React, JavaScript, Node.js"
+            onChange={(value) =>
+              handleTagChange("skills", value)
+            }
+            placeholder="Type a skill and press Enter"
+            styles={styles}
           />
 
-          <label style={styles.label}>Job Types (comma separated)</label>
-          <input
-            style={styles.input}
-            name="jobTypes"
+          {/* Allows students to enter preferred job types as removable tags [by -23101024] */}
+          <SearchTagInput
+            field="jobTypes"
+            label="Job Types"
             value={form.jobTypes}
-            onChange={handleChange}
-            placeholder="Internship, Part-time, Full-time"
+            onChange={(value) =>
+              handleTagChange("jobTypes", value)
+            }
+            placeholder="Type or select a job type and press Enter"
+            suggestions={JOB_TYPES}
+            styles={styles}
           />
 
-          <label style={styles.label}>Work Modes (comma separated)</label>
-          <input
-            style={styles.input}
-            name="workModes"
+          {/* Allows students to enter preferred work modes as removable tags [by -23101024] */}
+          <SearchTagInput
+            field="workModes"
+            label="Work Modes"
             value={form.workModes}
-            onChange={handleChange}
-            placeholder="Remote, Hybrid, On-site"
+            onChange={(value) =>
+              handleTagChange("workModes", value)
+            }
+            placeholder="Type or select a work mode and press Enter"
+            suggestions={WORK_MODES}
+            styles={styles}
           />
 
-          <label style={styles.label}>
-            Experience Levels (comma separated)
-          </label>
-          <input
-            style={styles.input}
-            name="experienceLevels"
+          {/* Allows students to enter preferred experience levels as removable tags [by -23101024] */}
+          <SearchTagInput
+            field="experienceLevels"
+            label="Experience Levels"
             value={form.experienceLevels}
-            onChange={handleChange}
-            placeholder="Entry-level, Internship"
+            onChange={(value) =>
+              handleTagChange("experienceLevels", value)
+            }
+            placeholder="Type or select an experience level and press Enter"
+            suggestions={EXPERIENCE_LEVELS}
+            styles={styles}
           />
 
           <label style={styles.label}>Minimum Stipend</label>
