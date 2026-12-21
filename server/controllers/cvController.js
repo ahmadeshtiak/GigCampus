@@ -17,6 +17,23 @@ const getCV = async (req, res) => {
   }
 };
 
+const getPublicCV = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.userId)) {
+      return res.status(400).json({ message: "Invalid user id." });
+    }
+    const cv = await CV.findOne({ userId: req.params.userId })
+      .select("personalInfo fullName education skills projects trustScore totalReviews")
+      .lean();
+    if (!cv) {
+      return res.status(404).json({ message: "CV not found." });
+    }
+    res.json(cv);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 const saveCV = async (req, res) => {
   try {
     const { userId, personalInfo, education, skills, projects, customSections } = req.body;
@@ -72,4 +89,4 @@ const checkGrammar = async (req, res) => {
   }
 };
 
-module.exports = { getCV, saveCV, checkGrammar };
+module.exports = { getCV, saveCV, checkGrammar, getPublicCV };

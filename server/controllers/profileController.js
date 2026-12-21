@@ -2,7 +2,7 @@ const User = require("../models/User");
 const asyncHandler = require("../utils/asyncHandler");
 const HttpError = require("../utils/httpError");
 
-const publicProfileFields = "name email phone role university profile verification.status";
+const publicProfileFields = "name email phone role university profile verification.status trustScore totalReviews";
 
 const getProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.userId).select(publicProfileFields).lean();

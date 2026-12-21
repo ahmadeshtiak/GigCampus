@@ -6,6 +6,7 @@ const { MILESTONE_STATUSES } = require("../models/Milestone");
 const Application = require("../models/Application");
 const Gig = require("../models/Gig");
 const { ensureMilestonePayment } = require("../services/paymentService");
+const { createInvoiceForMilestone } = require("../services/invoiceService");
 const asyncHandler = require("../utils/asyncHandler");
 const HttpError = require("../utils/httpError");
 const milestoneUploadDir = path.resolve(__dirname, "../uploads/milestones");
@@ -285,7 +286,16 @@ const updateMilestoneStatus = asyncHandler(async (req, res) => {
     { new: true, runValidators: true }
   );
   if (!updatedMilestone) throw new HttpError(409, "This assignment was already reviewed.");
-  if (status === "Approved") await ensureMilestonePayment(updatedMilestone);
+  if (status === "Approved") {
+    await ensureMilestonePayment(updatedMilestone);
+    // Automatically create invoice upon milestone approval
+    try {
+      await createInvoiceForMilestone(updatedMilestone);
+    } catch (invoiceError) {
+      console.error("Failed to create invoice:", invoiceError);
+      // Don't fail the milestone approval if invoice creation fails
+    }
+  }
 
   await updatedMilestone.populate("studentId", "name email");
 

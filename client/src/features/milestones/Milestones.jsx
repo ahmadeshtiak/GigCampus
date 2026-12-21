@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, Clock, Download, FileText, ListChecks, Plus, RefreshCw, Upload, X, Receipt } from "lucide-react";
+import { Check, Clock, Download, FileText, ListChecks, Plus, RefreshCw, Upload, X, Receipt, ExternalLink } from "lucide-react";
 import api from "../../services/api";
 import { Link, useLocation } from "react-router-dom";
 import "./milestones.css";
@@ -505,7 +505,7 @@ export function Milestones({ user }) {
                   </button>
                 )}
                 {isEmployer && milestone.status === "Approved" && milestone.paymentAmount > 0 && (
-                  <Link className="button secondary" to="/employer/payments"><Receipt size={14} /> Manage payment</Link>
+                  <Link className="button secondary" to="/invoices"><Receipt size={14} /> View invoice</Link>
                 )}
                 {!isEmployer && payments.some((item) =>
                   item.type === "milestone" &&
