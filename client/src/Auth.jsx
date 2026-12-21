@@ -16,10 +16,23 @@ export default function Auth({ onAuthenticated, initialMode = "login" }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const finishAuthentication = useCallback((response) => {
+  const finishAuthentication = useCallback(async (response) => {
     const { token, user } = response.data;
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
+
+    // Load user profile to get trust score
+    try {
+      const profileResponse = await api.get("/profile");
+      if (profileResponse.data.user) {
+        user.trustScore = profileResponse.data.user.trustScore;
+        user.totalReviews = profileResponse.data.user.totalReviews;
+        localStorage.setItem("user", JSON.stringify(user));
+      }
+    } catch (err) {
+      console.error("Failed to load user profile:", err);
+    }
+
     onAuthenticated(user);
   }, [onAuthenticated]);
 
@@ -35,7 +48,7 @@ export default function Auth({ onAuthenticated, initialMode = "login" }) {
           setError("");
           setLoading(true);
           try {
-            finishAuthentication(await api.post("/auth/google", { credential, role }));
+            await finishAuthentication(await api.post("/auth/google", { credential, role }));
           } catch (requestError) {
             setError(requestError.response?.data?.message || "Google sign-in failed.");
           } finally {

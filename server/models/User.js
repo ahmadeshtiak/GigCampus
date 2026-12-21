@@ -82,6 +82,17 @@ const userSchema = new mongoose.Schema(
 
     isBanned: { type: Boolean, default: false },
 
+    trustScore: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5,
+    },
+    totalReviews: {
+      type: Number,
+      default: 0,
+    },
+
     githubProfile: {
       username: String,
       repositories: [

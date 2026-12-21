@@ -45,6 +45,16 @@ const cvSchema = new mongoose.Schema(
     education: [educationSchema],
     skills: [String],
     projects: [projectSchema],
+    trustScore: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5,
+    },
+    totalReviews: {
+      type: Number,
+      default: 0,
+    },
     customSections: [
       {
         title: { type: String, trim: true, maxlength: 80 },

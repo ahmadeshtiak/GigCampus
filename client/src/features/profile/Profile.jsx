@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Upload, UserRound } from "lucide-react";
+import { Check, Upload, UserRound, Star } from "lucide-react";
 import api from "../../services/api";
 import "./profile.css";
 
@@ -115,6 +115,13 @@ export default function Profile({ user, onProfileUpdated }) {
             {profile.avatarUrl && <button type="button" className="profile-remove-photo" onClick={() => setProfile((current) => ({ ...current, avatarUrl: "" }))}>Remove</button>}
             <span className="profile-hint">Optional · JPEG, PNG, or WebP · 650 KB max</span>
           </div>
+          {user?.trustScore > 0 && user?.totalReviews > 0 && (
+            <div className="profile-trust-score">
+              <Star size={16} fill="currentColor" />
+              <span>{user.trustScore.toFixed(1)}</span>
+              <span>({user.totalReviews} review{user.totalReviews !== 1 ? "s" : ""})</span>
+            </div>
+          )}
           <div className="profile-form-grid">
             <label>Full name<input value={name} onChange={(event) => setName(event.target.value)} required /></label>
             <label>Email<input value={user?.email || ""} readOnly /></label>

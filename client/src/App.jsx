@@ -11,6 +11,7 @@ import {
   ListChecks,
   Menu,
   Plus,
+  Receipt,
   Save,
   Search,
   Sparkles,
@@ -33,12 +34,15 @@ import { Milestones } from "./features/milestones/Milestones";
 
 // MODULE 3 / FEATURE 3: Import digital contract interface [23101024]
 import Contracts from "./features/contracts/Contracts";
+import Reviews, { TrustScoreBadge } from "./features/reviews/Reviews";
+import { Star } from "lucide-react";
 
 import Profile from "./features/profile/Profile";
 import Ledger from "./features/ledger/Ledger";
 import Leaderboard from "./features/leaderboard/Leaderboard";
 import AdminDashboard from "./features/admin/AdminDashboard";
 import AccountActions from "./features/profile/AccountActions";
+import Invoices from "./features/invoices/Invoices";
 import earningsArt from "./assets/earnings-card.svg";
 import universityArt from "./assets/university-card.svg";
 
@@ -115,12 +119,14 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           <NavLink to="/contracts" className="nav-item">
             <ListChecks size={18} /> Digital Contracts
           </NavLink>
+          <NavLink to="/reviews" className="nav-item"><Sparkles size={18} /> Reviews</NavLink>
 
           {/*adding save search option to the dashboard on the leftside bar [by-23101024] */}
           <NavLink to="/saved-searches" className="nav-item"> {/*Creates clickable navigation link & Specifies which page to open when clicked [by-23101024]*/}
             <Save size={18} />Saved Searches {/*Saved Searches icon/text size=18 [by-23101024] */}
           </NavLink>
           <NavLink to="/ledger" className="nav-item"><ListChecks size={18} /> Earnings ledger</NavLink>
+          <NavLink to="/invoices" className="nav-item"><Receipt size={18} /> Invoices</NavLink>
           <NavLink to="/leaderboard" className="nav-item"><Award size={18} /> University rankings</NavLink>
           <NavLink to="/profile" className="nav-item"><UserRound size={18} /> Profile</NavLink>
         </nav>
@@ -169,10 +175,12 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
 
           {/* MODULE 3 / FEATURE 3: Student digital contract workspace [23101024] */}
           <Route path="/contracts" element={<Contracts user={user} />} />
+          <Route path="/reviews" element={<Reviews user={user} />} />
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
           <Route path="/profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
           <Route path="/ledger" element={<Ledger user={user} />} />
+          <Route path="/invoices" element={<Invoices user={user} />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/post-gig" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -223,6 +231,10 @@ function Overview({ user }) { //updated to view loged in user profile [by-231010
           <span className="card-icon emerald"><ListChecks size={20} /></span>
           <div><h2>View earnings ledger</h2><p>Download receipts for payments released to you.</p></div>
         </NavLink>
+        <NavLink className="overview-card" to="/invoices">
+          <span className="card-icon emerald"><Receipt size={20} /></span>
+          <div><h2>View invoices</h2><p>Access your tax receipts and earnings summary.</p></div>
+        </NavLink>
       </div>
     </div>
   );
@@ -251,7 +263,10 @@ function CVBuilder({ user }) { // Module 2 / Feature 2: receives the authenticat
 
         setUserId(user.id);
 
-        const cvResponse = await api.get(`/cv/${user.id}`);
+        const [cvResponse, profileResponse] = await Promise.all([
+          api.get(`/cv/${user.id}`),
+          api.get("/profile"),
+        ]);
         if (cvResponse.data) {
           setCV({
             personalInfo: {
@@ -267,6 +282,11 @@ function CVBuilder({ user }) { // Module 2 / Feature 2: receives the authenticat
               : [structuredClone(emptyProject)],
             customSections: cvResponse.data.customSections || [],
           });
+        }
+        // Update user with trust score from profile
+        if (profileResponse.data.user) {
+          user.trustScore = profileResponse.data.user.trustScore;
+          user.totalReviews = profileResponse.data.user.totalReviews;
         }
       } catch (error) {
         console.error("CV loading failed:", error);
@@ -683,6 +703,13 @@ function CVBuilder({ user }) { // Module 2 / Feature 2: receives the authenticat
               {cv.personalInfo.photo && <img className="cv-profile-photo" src={cv.personalInfo.photo} alt="Profile" />}
               <h2>{cv.personalInfo.fullName || "Your Name"}</h2>
               <p>{[cv.personalInfo.email, cv.personalInfo.phone, cv.personalInfo.location].filter(Boolean).join("  |  ")}</p>
+              {user?.trustScore > 0 && user?.totalReviews > 0 && (
+                <div className="cv-trust-score-badge">
+                  <Star size={12} fill="currentColor" />
+                  <span>{user.trustScore.toFixed(1)}</span>
+                  <span>({user.totalReviews} review{user.totalReviews !== 1 ? "s" : ""})</span>
+                </div>
+              )}
               <div className="cv-links">
                 {[cv.personalInfo.website, cv.personalInfo.linkedin, cv.personalInfo.github].filter(Boolean).map((link) => (
                   <span key={link}>{link}</span>
