@@ -75,18 +75,56 @@ sections. Local illustrations are used for the landing page and dashboards.
 
 ## Feature ownership
 
-- Eshtiak: CV Builder and LanguageTool
+- Eshtiak: CV Builder and LanguageTool (with the Student Pro freemium tier)
 - Teammate: GitHub Portfolio Sync
 - Teammate: AI Job Description Enhancer
 - Mahadiul: Gig Search and alerts
 
-## API
+## Dynamic CV Builder (freemium)
+
+See `docs/MODULE-1-FEATURE-1-FREEMIUM-README.md` for the full design.
+
+Students build a CV from a structured form and export a PDF for free. **Student Pro**
+(৳299/month or ৳2,499/year) adds AI writing help and premium templates:
+
+| Capability | Free | Student Pro |
+|---|---|---|
+| CV form builder + PDF export | ✅ 1 basic template (`classic`) | ✅ all 4 templates |
+| AI Profile Summary (Gemini) | — | ✅ |
+| Check with AI (LanguageTool grammar & tone) | — | ✅ |
+| Refine with AI (rewrite summary/projects/sections) | — | ✅ |
+| Premium templates (`modern`, `executive`, `compact`) | — | ✅ |
+
+The AI features reuse the same provider/key as the AI Job Description Enhancer. Plans are stored
+on the account (`User.subscription`), the server enforces them (a premium template returns
+`402 Payment Required` for free accounts), and the plan page lives at `/upgrade`.
+
+### API
 
 - `GET /api/health`
 - `GET /api/demo/student`
 - `GET /api/cv/:userId`
-- `POST /api/cv`
-- `POST /api/cv/grammar-check`
+- `POST /api/cv` (premium `template` requires Student Pro)
+- `GET /api/cv/templates`
+- `POST /api/cv/grammar-check` (Student Pro, LanguageTool)
+- `POST /api/cv/refine` (Student Pro, Gemini rewrite)
+- `POST /api/cv/summary` (Student Pro, Gemini profile summary)
+- `GET /api/subscription/plans` (public), `GET /api/subscription`
+- `POST /api/subscription/upgrade`, `POST /api/subscription/cancel`
+
+### Freemium environment
+
+```env
+AI_PROVIDER=gemini          # gemini | openai | mock (reuses the Feature 3 key)
+GEMINI_API_KEY=your_gemini_api_key
+LANGUAGETOOL_URL=https://api.languagetool.org/v2/check
+AI_SUMMARY_DAILY_LIMIT=20
+AI_REFINE_DAILY_LIMIT=60
+GRAMMAR_DAILY_LIMIT=100
+```
+
+The upgrade endpoint runs a clearly-labelled simulated checkout: GigCampus does not process or hold
+funds, so a real gateway only replaces `simulateCheckout`.
 
 ## GitHub Portfolio Sync
 

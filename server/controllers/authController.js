@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("node:crypto");
 const axios = require("axios");
+const { planState } = require("../utils/subscription");
 
 const publicUser = (user) => ({
   id: user._id,
@@ -14,6 +15,8 @@ const publicUser = (user) => ({
   university: user.university,
   profile: user.profile,
   verification: { status: user.verification?.status || "not_submitted" },
+  // MODULE 1 / FEATURE 1 (freemium): the client needs the plan to lock premium CV tools.
+  subscription: planState(user),
 });
 
 const issueToken = (user) => jwt.sign(

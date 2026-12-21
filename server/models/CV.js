@@ -61,6 +61,20 @@ const cvSchema = new mongoose.Schema(
         content: { type: String, trim: true, maxlength: 5000 },
       },
     ],
+    // MODULE 1 / FEATURE 1 (freemium): which CV template the student selected.
+    // Free accounts are limited to non-premium templates (constants/cvTemplates.js).
+    template: {
+      type: String,
+      enum: ["classic", "modern", "executive", "compact"],
+      default: "classic",
+    },
+    // Metadata for the last paid AI/profile-summary generation (provenance only).
+    summaryMeta: {
+      source: { type: String, enum: ["manual", "ai"], default: "manual" },
+      generatedAt: Date,
+      provider: { type: String, trim: true, maxlength: 40, default: "" },
+      targetRole: { type: String, trim: true, maxlength: 120, default: "" },
+    },
   },
   { timestamps: true }
 );

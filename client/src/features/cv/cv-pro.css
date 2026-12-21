@@ -1,0 +1,286 @@
+/* MODULE 1 / FEATURE 1 (freemium): CV template skins, Student Pro controls and the AI panel.
+   Loaded by features/cv/CVBuilder.jsx. The base layout lives in App.css. */
+
+/* ---------------------------------------------------------------- plan badge */
+.cv-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  border-radius: 999px;
+  padding: 0 11px;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.cv-plan-badge.pro { color: #0f6b46; background: #e8f8ef; border: 1px solid #c7ecd8; }
+.cv-plan-badge.free { color: #6a4b12; background: #fff6e4; border: 1px solid #f2e0b6; }
+.cv-plan-badge.free:hover { background: #ffefd2; }
+
+/* ---------------------------------------------------------------- template picker */
+.cv-template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding-bottom: 14px;
+}
+
+.cv-template-card {
+  display: grid;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px;
+  text-align: left;
+  background: #fff;
+  cursor: pointer;
+}
+.cv-template-card:hover { border-color: #c9c6f6; }
+.cv-template-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14); }
+.cv-template-card.locked { background: #fbfbfd; }
+
+.cv-template-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #273248;
+  font-size: 11.5px;
+  font-weight: 750;
+}
+.cv-template-name em {
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 1px 6px;
+  color: #5b46c9;
+  background: #f1eefe;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.cv-template-card small { color: #7c8497; font-size: 10px; line-height: 1.45; }
+
+/* Miniature of each template so the choice is understandable before exporting. */
+.cv-template-swatch {
+  display: grid;
+  gap: 3px;
+  height: 40px;
+  border: 1px solid #eef0f6;
+  border-radius: 5px;
+  padding: 5px 6px;
+  background: #fff;
+}
+.cv-template-swatch i { display: block; height: 3px; border-radius: 2px; background: #dfe3ee; }
+.cv-template-swatch i:first-child { width: 60%; height: 6px; background: #c9cede; }
+.swatch-modern { border-top: 8px solid #4338ca; }
+.swatch-modern i:first-child { background: #4f46e5; }
+.swatch-executive { padding-top: 8px; }
+.swatch-executive i:first-child { width: 50%; margin: 0 auto; height: 6px; background: #3f4657; }
+.swatch-compact { gap: 2px; padding: 3px 6px; }
+.swatch-compact i { height: 2px; }
+
+.cv-locked-note {
+  margin: -6px 0 14px;
+  border-radius: 8px;
+  padding: 9px 10px;
+  color: #7a5b1d;
+  background: #fff8ea;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.cv-locked-note a { color: #5b46c9; font-weight: 700; }
+
+/* ---------------------------------------------------------------- AI controls */
+.cv-ai-toolbar { display: grid; gap: 8px; margin: -6px 0 6px; }
+.cv-ai-toolbar-row { display: grid; grid-template-columns: 1fr 150px; gap: 8px; }
+.cv-inline-field { display: grid; gap: 4px; color: #5d667a; font-size: 10.5px; font-weight: 700; }
+.cv-inline-field input,
+.cv-inline-field select {
+  height: 32px;
+  border: 1px solid #e2e5ec;
+  border-radius: 7px;
+  padding: 0 8px;
+  color: #273248;
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.cv-ai-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-ai-buttons .button { height: 30px; padding: 0 10px; font-size: 11px; }
+.button.ai.locked { color: #8a7ec9; border-style: dashed; background: #faf9ff; }
+.button.ai.locked:hover { border-color: #b9b1ee; background: #f4f2ff; }
+.button.ghost { height: 30px; border: 1px solid transparent; color: #6b7280; background: transparent; font-size: 11px; }
+.button.ghost:hover { border-color: var(--line); background: #fff; }
+.button.ai:disabled,
+.button.ghost:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.cv-ai-hint { margin: 0; color: #7c8497; font-size: 10px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- AI result panel */
+.cv-ai-panel {
+  display: grid;
+  gap: 9px;
+  margin: 14px 18px 16px;
+  border: 1px solid #dfdaf8;
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: #fafaff;
+}
+.cv-ai-panel.has-error { border-color: #f1d4d4; background: #fffafa; }
+.cv-ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cv-ai-head strong { display: flex; align-items: center; gap: 5px; color: #4338ca; font-size: 11.5px; }
+.cv-ai-close { display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 6px; color: #6b7280; background: transparent; cursor: pointer; }
+.cv-ai-close:hover { background: #efedff; }
+.cv-ai-loading { margin: 0; color: #5b46c9; font-size: 11.5px; }
+.cv-ai-error { margin: 0; color: #a04444; font-size: 11.5px; line-height: 1.5; }
+.cv-ai-empty { margin: 0; color: #167451; font-size: 11.5px; }
+
+.cv-tone-row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 8px; }
+.cv-tone-row small { grid-column: 1 / -1; color: #7c8497; font-size: 10px; }
+.cv-tone-badge { border-radius: 999px; padding: 2px 8px; color: #4338ca; background: #eeeaff; font-size: 10px; font-weight: 750; text-transform: capitalize; }
+.cv-tone-badge.tone-needs-work { color: #8a4a12; background: #fff1e2; }
+.cv-tone-badge.tone-too-short { color: #8a4a12; background: #fff1e2; }
+.cv-tone-badge.tone-polished { color: #0f6b46; background: #e8f8ef; }
+.cv-tone-meter { height: 5px; border-radius: 3px; background: #e9e6fb; overflow: hidden; }
+.cv-tone-meter span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #7c6cf0, #4338ca); }
+
+.cv-ai-issues { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.cv-ai-issues li { display: grid; gap: 2px; border-radius: 6px; padding: 6px 8px; background: #fff; font-size: 10.5px; line-height: 1.45; }
+.cv-ai-issues strong { color: #4a5468; font-weight: 700; }
+.cv-ai-issues span { color: #7c8497; }
+
+.cv-ai-changes { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cv-ai-changes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 10.5px; }
+.cv-ai-changes s { color: #a06a6a; }
+.cv-ai-changes span { color: #167451; }
+.cv-ai-changes small { color: #8b93a4; }
+
+.cv-ai-suggestion {
+  margin: 0;
+  border-left: 3px solid #7c6cf0;
+  border-radius: 0 6px 6px 0;
+  padding: 8px 10px;
+  color: #263044;
+  background: #fff;
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.cv-ai-notes { margin: 0; color: #7c8497; font-size: 10.5px; line-height: 1.5; }
+.cv-ai-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-ai-provider { margin: 0; color: #9aa1b1; font-size: 9.5px; }
+
+/* ---------------------------------------------------------------- template skins
+   Only cosmetic rules: never hide a section, so every template keeps the same content and
+   stays ATS readable. */
+.cv-preview.template-modern { border-top: 10px solid #4338ca; padding-top: 34px; }
+.cv-preview.template-modern .cv-header { border-bottom: 0; text-align: left; }
+.cv-preview.template-modern .cv-header h2 { color: #1f2a44; text-transform: none; letter-spacing: -0.4px; }
+.cv-preview.template-modern .cv-profile-photo { margin: 0 0 10px; }
+.cv-preview.template-modern .cv-links { justify-content: flex-start; }
+.cv-preview.template-modern section h3 {
+  border-bottom: 0;
+  border-left: 3px solid #4f46e5;
+  padding: 0 0 0 8px;
+  color: #312e81;
+}
+
+.cv-preview.template-executive { padding-left: 60px; padding-right: 60px; }
+.cv-preview.template-executive .cv-header { border-bottom: 1px solid #333c4e; border-top: 1px solid #333c4e; padding-top: 14px; }
+.cv-preview.template-executive .cv-header h2 { font-family: Georgia, "Times New Roman", serif; font-size: 26px; letter-spacing: 1.4px; }
+.cv-preview.template-executive section h3 {
+  border-bottom: 0;
+  border-top: 1px solid #ccd2dc;
+  padding-top: 5px;
+  color: #333c4e;
+  letter-spacing: 1.6px;
+}
+
+.cv-preview.template-compact { padding: 30px 40px; }
+.cv-preview.template-compact section { margin-top: 11px; }
+.cv-preview.template-compact section p { font-size: 9.8px; line-height: 1.45; }
+.cv-preview.template-compact .cv-project { margin-bottom: 5px; }
+.cv-preview.template-compact .cv-skills { columns: 2; column-gap: 18px; }
+
+/* ---------------------------------------------------------------- print to PDF
+   Print shows ONLY the CV. The dashboard chrome is removed with display:none (not
+   visibility:hidden) so the tall editor panel cannot leave blank pages behind, and the
+   template skin (including the modern colour band) is printed as-is. */
+@media print {
+  /* features/ledger/ledger.css hides `body *` for receipt printing; the CV must stay visible
+     (higher specificity wins, so this also survives the CSS import order). */
+  .cv-preview,
+  .cv-preview * { visibility: visible !important; }
+
+  .sidebar,
+  .topbar,
+  .sidebar-backdrop,
+  .menu-button,
+  .page-heading,
+  .editor-panel,
+  .preview-toolbar,
+  .cv-ai-panel { display: none !important; }
+
+  html,
+  body,
+  #root { background: #fff !important; }
+  .app-shell { display: block !important; }
+  .main-area,
+  .page.cv-page,
+  .cv-workspace,
+  .preview-panel {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .cv-preview {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cv-preview section,
+  .cv-preview .cv-row,
+  .cv-preview .cv-project { break-inside: avoid; }
+
+  @page { size: A4; margin: 12mm; }
+}
+
+@media (max-width: 900px) {
+  .cv-template-grid { grid-template-columns: 1fr; }
+  .cv-ai-toolbar-row { grid-template-columns: 1fr; }
+}
+
+/* ---------------------------------------------------------------- Trust Score on the CV
+   MODULE 3 / FEATURE 6: printed under the contact links so the PDF carries the verified rating. */
+.cv-trust-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.cv-preview.template-modern .cv-trust-line { justify-content: flex-start; }
+.cv-trust-note {
+  color: #81899a;
+  font-family: Inter, sans-serif;
+  font-size: 7.5px;
+  letter-spacing: 0.2px;
+}

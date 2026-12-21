@@ -80,6 +80,33 @@ const userSchema = new mongoose.Schema(
       reviewNote: { type: String, maxlength: 500, default: "" },
     },
 
+    // MODULE 1 / FEATURE 1 (freemium): Subscription for the paid "Student Pro" tier.
+    // Students start on the free tier; `plan: "pro"` only unlocks premium features while
+    // `status` is "active" and `currentPeriodEnd` is in the future (see utils/subscription.js).
+    subscription: {
+      plan: { type: String, enum: ["free", "pro"], default: "free" },
+      status: {
+        type: String,
+        enum: ["none", "active", "cancelled", "expired"],
+        default: "none",
+      },
+      billingCycle: { type: String, enum: ["monthly", "annual"], default: "monthly" },
+      startedAt: Date,
+      currentPeriodEnd: Date,
+      cancelledAt: Date,
+      lastPaymentReference: { type: String, trim: true, maxlength: 120, default: "" },
+      history: [
+        {
+          _id: false,
+          action: { type: String, trim: true, maxlength: 40 },
+          plan: { type: String, trim: true, maxlength: 20 },
+          billingCycle: { type: String, trim: true, maxlength: 20 },
+          at: { type: Date, default: Date.now },
+          note: { type: String, trim: true, maxlength: 200, default: "" },
+        },
+      ],
+    },
+
     isBanned: { type: Boolean, default: false },
 
     trustScore: {

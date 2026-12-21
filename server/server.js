@@ -6,11 +6,15 @@ const connectDB = require("./config/db");
 const User = require("./models/User");
 const CV = require("./models/CV");
 const cvRoutes = require("./routes/cvRoutes");
+const subscriptionRoutes = require("./routes/subscriptionRoutes"); // MODULE 1 / FEATURE 1: Student Pro freemium plans
+const reviewRoutes = require("./routes/reviewRoutes"); // MODULE 3 / FEATURE 5: contract reviews
+const projectReviewRoutes = require("./routes/projectReviewRoutes"); // MODULE 3 / FEATURE 6: two-way ratings + Trust Score
+const invoiceRoutes = require("./routes/invoiceRoutes");
+// MODULE 3 / FEATURE 3: digital contracts [23101024]
+const contractRoutes = require("./routes/contractRoutes");
+const publicRoutes = require("./routes/publicRoutes"); // MODULE 3 / FEATURE 6: public CV / company pages
 
 const savedSearchRoutes = require("./routes/savedSearchRoutes"); //Connecting the routes to server.js(savedSearchRoutes.js) / (1. in short, basically importing the endpoint connection of server/server.js to server.js))) [by -23101024]
-
-const reviewRoutes = require("./routes/reviewRoutes");
-const invoiceRoutes = require("./routes/invoiceRoutes");
 
 const authRoutes = require("./routes/authRoutes"); //imports the authentication endpoints i.e., import registration and login routes for user login id
 
@@ -23,9 +27,6 @@ const ledgerRoutes = require("./routes/ledgerRoutes");
 const leaderboardRoutes = require("./routes/leaderboardRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 
-// MODULE 3 / FEATURE 3: Import digital contract routes [23101024]
-const contractRoutes = require("./routes/contractRoutes");
-
 const app = express();
 
 app.use(cors());
@@ -36,13 +37,18 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/cv", cvRoutes);
+app.use("/api/subscription", subscriptionRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/project-reviews", projectReviewRoutes);
+app.use("/api/invoices", invoiceRoutes);
+app.use("/api/public", publicRoutes);
+
+// MODULE 3 / FEATURE 3: digital contract API endpoints [23101024]
+app.use("/api/contracts", contractRoutes);
 
 app.use("/api/saved-searches", savedSearchRoutes); //Connect the routes to server.js (server/server.js) / [2. in short, basically connecting the endpoints of server/server.js to server.js after importing endpoints of server/server.js to server.js in the code line "const savedSearchRoutes = require("./routes/savedSearchRoutes");")) [by -23101024]
 
 app.use("/api/auth", authRoutes); //connect imported authentication endpoints to the frontend so accessible
-
-app.use("/api/reviews", reviewRoutes);
-app.use("/api/invoices", invoiceRoutes);
 
 app.use("/api/gigs", gigRoutes);  // Connects gig posting and searching endpoints to the server. [by -23101024]
 app.use("/api/github", githubRoutes);
@@ -53,9 +59,6 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/ledger", ledgerRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/admin", adminRoutes);
-
-// MODULE 3 / FEATURE 3: Register digital contract API endpoints [23101024]
-app.use("/api/contracts", contractRoutes);
 
 app.get("/api/demo/student", async (_req, res) => {
   try {

@@ -1,5 +1,5 @@
 import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
-import { Award, CreditCard, LayoutDashboard, ListChecks, Plus, Receipt, Users, UserRound } from "lucide-react";
+import { Award, CreditCard, LayoutDashboard, ListChecks, Plus, Receipt, Star, Users, UserRound } from "lucide-react";
 import PostJobFlow from "./PostJobFlow";
 import MyJobPostings from "./MyJobPostings";
 // MODULE 2 / FEATURE 3: Drag-and-drop hiring pipeline replaces the old applications table.
@@ -14,6 +14,8 @@ import { Milestones } from "../milestones/Milestones";
 import Contracts from "../contracts/Contracts";
 
 import Leaderboard from "../leaderboard/Leaderboard";
+// MODULE 3 / FEATURE 6: two-way reviews + the company's public Trust Score.
+import TrustCenter from "../trust/TrustCenter";
 import earningsIllustration from "../../assets/earnings-card.svg";
 import "./gigs.css";
 
@@ -29,6 +31,7 @@ const NAV = [
 
   { to: "/employer/payments", label: "Pending payments", icon: CreditCard },
   { to: "/employer/ledger", label: "Payment receipts", icon: Receipt },
+  { to: "/employer/trust", label: "Trust & reviews", icon: Star },
   { to: "/employer/profile", label: "Profile", icon: UserRound },
   { to: "/employer/leaderboard", label: "University rankings", icon: Award },
 ];
@@ -107,6 +110,7 @@ function EmployerDashboard({ user }) {
         <NavLink to="/employer/milestones"><ListChecks size={18} /><strong>Manage assignments</strong><span>Create staged tasks for hired students.</span></NavLink>
         <NavLink to="/employer/payments"><CreditCard size={18} /><strong>Pending payments</strong><span>Settle approved tasks and monthly payments.</span></NavLink>
         <NavLink to="/employer/ledger"><Receipt size={18} /><strong>Payment receipts</strong><span>Record releases and download B2B receipts.</span></NavLink>
+        <NavLink to="/employer/trust"><Star size={18} /><strong>Trust &amp; reviews</strong><span>Rate students and grow your company Trust Score.</span></NavLink>
       </div>
     </div>
   );
@@ -132,6 +136,8 @@ export default function EmployerApp({ user, onLogout, onProfileUpdated }) {
         <Route path="company" element={<Navigate to="/employer/profile" replace />} />
         <Route path="profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
         <Route path="ledger" element={<Ledger user={user} />} />
+        {/* MODULE 3 / FEATURE 6: rate students after a project concludes; see the company Trust Score. */}
+        <Route path="trust" element={<TrustCenter user={user} />} />
         <Route path="leaderboard" element={<Leaderboard />} />
         <Route path="*" element={<Navigate to="jobs" replace />} />
       </Route>

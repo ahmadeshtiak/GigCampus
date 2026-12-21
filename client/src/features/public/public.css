@@ -1,0 +1,156 @@
+/* MODULE 3 / FEATURE 6: public student CV page and employer company page. */
+.pub-page {
+  --pub-ink: #1b2338;
+  --pub-muted: #6f7890;
+  --pub-line: #e7e9f1;
+  min-height: 100vh;
+  color: var(--pub-ink);
+  background: #f6f7fb;
+}
+
+.pub-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid var(--pub-line);
+  background: #fff;
+}
+.pub-brand { display: inline-flex; align-items: center; gap: 9px; color: #17213d; font-size: 16px; font-weight: 800; text-decoration: none; letter-spacing: -0.3px; }
+.pub-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #a21caf);
+  font-size: 15px;
+  font-weight: 800;
+}
+.pub-topbar-actions { display: flex; align-items: center; gap: 12px; }
+.pub-link { color: #4b5468; font-size: 12.5px; font-weight: 650; text-decoration: none; }
+.pub-link:hover { color: #3f37a8; }
+.pub-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 9px 14px;
+  color: #fff;
+  background: #4f46e5;
+  font-size: 12.5px;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.2);
+}
+.pub-cta:hover { background: #4338ca; }
+.pub-cta.small { padding: 6px 11px; font-size: 11.5px; box-shadow: none; }
+
+.pub-main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 40px; }
+.pub-state { color: var(--pub-muted); font-size: 13px; }
+.pub-state.error { color: #a04444; }
+
+.pub-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 18px; align-items: start; }
+
+.pub-cv {
+  border: 1px solid var(--pub-line);
+  border-radius: 16px;
+  padding: 28px 32px 32px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(23, 32, 51, 0.06);
+}
+.pub-cv-head { display: flex; gap: 18px; padding-bottom: 18px; border-bottom: 2px solid #26344d; }
+.pub-avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; }
+.pub-avatar.square { border-radius: 12px; }
+.pub-company-mark {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #a21caf);
+  font-size: 30px;
+  font-weight: 800;
+}
+.pub-cv-head h1 { margin: 0; font-size: 28px; letter-spacing: -0.6px; }
+.pub-headline { margin: 5px 0 0; color: #596178; font-size: 13px; }
+.pub-meta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; color: #6f7890; font-size: 11.5px; }
+.pub-meta-row span, .pub-meta-row a { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+.pub-meta-row a:hover { color: #3f37a8; }
+.pub-cv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+
+.pub-section { margin-top: 20px; }
+.pub-section h2 {
+  margin: 0 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #dfe3ec;
+  color: #26344d;
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.pub-section p { margin: 0; color: #3f4859; font-size: 13px; line-height: 1.65; }
+.pub-preline { white-space: pre-line; }
+
+.pub-row { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; }
+.pub-row strong { display: block; color: #232c42; font-size: 13px; }
+.pub-row span { color: #6f7890; font-size: 12px; }
+.pub-row-meta { display: flex; flex-direction: column; align-items: flex-end; color: #6f7890; font-size: 11.5px; white-space: nowrap; }
+.pub-row-meta em { font-style: normal; }
+
+.pub-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pub-skills span { border-radius: 999px; padding: 4px 10px; color: #3f37a8; background: #f1eefe; font-size: 11.5px; font-weight: 650; }
+
+.pub-project { padding: 8px 0; border-top: 1px solid #f0f1f6; }
+.pub-project:first-of-type { border-top: 0; padding-top: 0; }
+.pub-project-head { display: flex; justify-content: space-between; gap: 12px; }
+.pub-project-head strong { color: #232c42; font-size: 13px; }
+.pub-project-head a { display: inline-flex; align-items: center; gap: 3px; color: #5146bb; font-size: 10.5px; text-decoration: none; }
+.pub-project p { margin: 4px 0 0; }
+.pub-project em { display: block; margin-top: 4px; color: #81899a; font-size: 11px; font-style: normal; }
+
+.pub-side { display: grid; gap: 14px; }
+.pub-card { border: 1px solid var(--pub-line); border-radius: 14px; padding: 16px 18px; background: #fff; }
+.pub-card h2 { margin: 0 0 10px; font-size: 13px; color: #232c42; }
+.pub-empty { margin: 0; color: var(--pub-muted); font-size: 12px; line-height: 1.55; }
+
+.pub-reviews { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pub-reviews li { border-top: 1px solid #f0f1f6; padding-top: 10px; }
+.pub-reviews li:first-child { border-top: 0; padding-top: 0; }
+.pub-review-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pub-review-head strong { color: #232c42; font-size: 12px; }
+.pub-review-stars { display: inline-flex; align-items: center; gap: 4px; color: #6f7890; font-size: 10.5px; font-weight: 700; }
+.pub-review-sub { display: block; margin-top: 1px; color: #9299aa; font-size: 10.5px; }
+.pub-reviews p { margin: 6px 0 0; color: #4b5468; font-size: 11.5px; line-height: 1.55; }
+.pub-review-project { display: block; margin-top: 5px; color: #9aa1b1; font-size: 10px; }
+
+.pub-gigs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pub-gigs li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border: 1px solid #eef0f6; border-radius: 10px; padding: 10px 12px; }
+.pub-gigs strong { display: block; color: #232c42; font-size: 12.5px; }
+.pub-gigs span { color: #6f7890; font-size: 11px; }
+.pub-gigs em { display: block; margin-top: 3px; color: #81899a; font-size: 10.5px; font-style: normal; }
+.pub-gig-pay { color: #0f6b46; font-size: 12px; font-weight: 750; white-space: nowrap; }
+.pub-gig-pay small { color: #81899a; font-weight: 600; }
+
+.pub-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 18px;
+  border-top: 1px solid var(--pub-line);
+  color: #8b93a4;
+  background: #fff;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .pub-layout { grid-template-columns: 1fr; }
+  .pub-cv { padding: 22px 20px 26px; }
+  .pub-cv-head { flex-direction: column; }
+}
