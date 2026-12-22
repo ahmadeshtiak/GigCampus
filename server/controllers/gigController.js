@@ -1,21 +1,21 @@
 const Gig = require("../models/Gig");
+const CV = require("../models/CV");
+const SavedSearch = require("../models/SavedSearch");
+const Application = require("../models/Application");
 
 const { notifyMatchingStudents } = require("../services/savedSearchNotificationService");
 
-// Converts comma-separated filter values into an array.
-const parseFilters = (value) => {
-  if (!value) return [];
-
-  return value
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-};
-
-// Escapes special characters before using user input in a regular expression.
-const escapeRegex = (value) => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};
+const {
+  DEFAULT_LIMIT,
+  MAX_LIMIT,
+  SORT_OPTIONS,
+  parsePagination,
+  parseSort,
+  parseBoolean,
+  buildGigFilters,
+  cleanSkills,
+  scoreSkillMatch,
+} = require("../utils/gigBrowse");
 
 // Create a new gig
 const createGig = async (req, res) => {
@@ -66,7 +66,36 @@ const createGig = async (req, res) => {
   }
 };
 
-// Search and filter available gigs
+// ============================================================
+// MODULE 2 / FEATURE 4: the student's own skillset.
+// Skills come from the CV (skills list + project tech stacks) and from
+// the skills a student watches in their saved searches (their interests).
+// The result powers the "matches my skills" filter and sorting.
+// ============================================================
+const getStudentSkillProfile = async (userId) => {
+  const [cv, savedSearches] = await Promise.all([
+    CV.findOne({ userId }).select("skills projects.techStack").lean(),
+    SavedSearch.find({ userId }).select("criteria.skills").lean(),
+  ]);
+
+  const cvSkills = cleanSkills(cv?.skills || []);
+  const projectSkills = cleanSkills((cv?.projects || []).flatMap((project) => project.techStack || []));
+  const interestSkills = cleanSkills((savedSearches || []).flatMap((search) => search.criteria?.skills || []));
+
+  return {
+    skills: cleanSkills([...cvSkills, ...projectSkills, ...interestSkills]),
+    sources: {
+      cvSkills,
+      projectSkills,
+      savedSearchSkills: interestSkills,
+    },
+  };
+};
+
+// Total number of open gigs, used by the browse page headline.
+const countOpenGigs = (extraFilters = {}) => Gig.countDocuments({ status: "open", ...extraFilters });
+
+// Search, filter, sort and page the available gigs.
 const getGigs = async (req, res) => {
   try {
     // Only students can search for available gigs.
@@ -76,110 +105,117 @@ const getGigs = async (req, res) => {
       });
     }
 
-    const {
-      keywords,
-      skills,
-      jobType,
-      workMode,
-      experienceLevel,
-      minStipend,
-      location,
-    } = req.query;
+    const { page, limit, skip } = parsePagination(req.query);
+    const { sortKey, sortSpec } = parseSort(req.query.sort);
 
-    // Start by retrieving only currently open gigs.
-    const filters = {
-      status: "open",
+    const built = buildGigFilters(req.query);
+    if (built.error) {
+      return res.status(400).json({ message: built.error });
+    }
+
+    const { filters } = built;
+    const matchOnly = parseBoolean(req.query.matchOnly);
+    const includeApplied = parseBoolean(req.query.includeApplied, true);
+
+    // "Hide the gigs I already applied to" keeps the list useful after a few days.
+    if (!includeApplied) {
+      const applications = await Application.find({ studentId: req.user.userId })
+        .select("gigId")
+        .lean();
+      const appliedIds = applications.map((application) => application.gigId).filter(Boolean);
+      if (appliedIds.length > 0) filters._id = { $nin: appliedIds };
+    }
+
+    const profile = await getStudentSkillProfile(req.user.userId);
+    const hasSkills = profile.skills.length > 0;
+
+    const responseMeta = {
+      page,
+      limit,
+      sort: sortKey,
+      sortOptions: SORT_OPTIONS,
+      matchOnly,
+      includeApplied,
+      skillProfile: {
+        total: profile.skills.length,
+        sample: profile.skills.slice(0, 12),
+        sources: {
+          cvSkills: profile.sources.cvSkills.length,
+          projectSkills: profile.sources.projectSkills.length,
+          savedSearchSkills: profile.sources.savedSearchSkills.length,
+        },
+      },
     };
 
-    // Search gig titles and descriptions using keywords.
-    if (keywords && keywords.trim()) {
-      const keywordRegex = new RegExp(
-        escapeRegex(keywords.trim()),
-        "i"
-      );
-
-      filters.$or = [
-        { title: keywordRegex },
-        { description: keywordRegex },
-      ];
+    // The skills filter needs a skill list to work with. Without one, the honest
+    // answer is "no gigs match your skills" plus a hint telling the student why.
+    if (matchOnly && !hasSkills) {
+      return res.status(200).json({
+        gigs: [],
+        count: 0,
+        totalResults: 0,
+        totalPages: 0,
+        hasNext: false,
+        hasPrev: false,
+        ...responseMeta,
+        message: "Add skills to your CV to use the skills filter.",
+      });
     }
 
-    // Filter gigs by required skills.
-    const skillFilters = parseFilters(skills);
+    // Fast path: no skill scoring is needed, so MongoDB does the paging.
+    if (!matchOnly && !hasSkills && sortKey !== "match") {
+      const [gigs, totalResults] = await Promise.all([
+        Gig.find(filters)
+          .populate("employerId", "name university profile.companyName")
+          .sort(sortSpec)
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+        Gig.countDocuments(filters),
+      ]);
 
-    if (skillFilters.length > 0) {
-      filters.skills = {
-        $in: skillFilters.map(
-          (skill) => new RegExp(escapeRegex(skill), "i")
-        ),
-      };
+      return res.status(200).json(buildResponse(gigs, totalResults, { page, limit, skip }, responseMeta));
     }
 
-    // Filter gigs by job type.
-    const jobTypeFilters = parseFilters(jobType);
+    // Skill-scoring path: load only the fields needed to score every match,
+    // order them, then fetch the full documents for the requested page only.
+    const candidates = await Gig.find(filters)
+      .select("skills stipend title createdAt")
+      .lean();
 
-    if (jobTypeFilters.length > 0) {
-      filters.jobType = {
-        $in: jobTypeFilters.map(
-          (type) => new RegExp(escapeRegex(type), "i")
-        ),
-      };
-    }
+    const scored = candidates.map((gig) => ({
+      ...gig,
+      ...scoreSkillMatch(gig.skills || [], profile.skills),
+    }));
 
-    // Filter gigs by work arrangement.
-    const workModeFilters = parseFilters(workMode);
+    const filtered = matchOnly ? scored.filter((gig) => gig.matchScore > 0) : scored;
+    const totalResults = filtered.length;
 
-    if (workModeFilters.length > 0) {
-      filters.workMode = {
-        $in: workModeFilters.map(
-          (mode) => new RegExp(escapeRegex(mode), "i")
-        ),
-      };
-    }
+    const sorted = sortGigs(filtered, sortKey);
+    const pageSlice = sorted.slice(skip, skip + limit);
+    const pageIds = pageSlice.map((gig) => gig._id);
 
-    // Filter gigs by required experience level.
-    const experienceFilters = parseFilters(experienceLevel);
+    const fullGigs = pageIds.length === 0
+      ? []
+      : await Gig.find({ _id: { $in: pageIds } })
+        .populate("employerId", "name university profile.companyName")
+        .lean();
 
-    if (experienceFilters.length > 0) {
-      filters.experienceLevel = {
-        $in: experienceFilters.map(
-          (level) => new RegExp(escapeRegex(level), "i")
-        ),
-      };
-    }
+    const byId = new Map(fullGigs.map((gig) => [String(gig._id), gig]));
+    const scoreById = new Map(pageSlice.map((gig) => [String(gig._id), gig]));
 
-    // Return gigs offering at least the student's minimum stipend.
-    if (minStipend !== undefined && minStipend !== "") {
-      const minimum = Number(minStipend);
+    // Keep the same order the sort decided on, and attach the match details.
+    const ordered = pageIds
+      .map((id) => {
+        const gig = byId.get(String(id));
+        if (!gig) return null;
 
-      if (!Number.isFinite(minimum) || minimum < 0) {
-        return res.status(400).json({
-          message: "Minimum stipend must be a valid non-negative number.",
-        });
-      }
+        const { matchScore, matchedSkills, missingSkills } = scoreById.get(String(id));
+        return { ...gig, matchScore, matchedSkills, missingSkills };
+      })
+      .filter(Boolean);
 
-      filters.stipend = {
-        $gte: minimum,
-      };
-    }
-
-    // Filter gigs by location.
-    if (location && location.trim()) {
-      filters.location = new RegExp(
-        escapeRegex(location.trim()),
-        "i"
-      );
-    }
-
-    // Retrieve matching gigs, showing the newest ones first.
-    const gigs = await Gig.find(filters)
-      .populate("employerId", "name university")
-      .sort({ createdAt: -1 });
-
-    res.status(200).json({
-      count: gigs.length,
-      gigs,
-    });
+    return res.status(200).json(buildResponse(ordered, totalResults, { page, limit, skip }, responseMeta));
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -187,7 +223,76 @@ const getGigs = async (req, res) => {
   }
 };
 
+// Sorts the scored gigs in JavaScript so the computed matchScore can be used.
+const sortGigs = (gigs, sortKey) => {
+  const list = [...gigs];
+  const newestFirst = (first, second) => new Date(second.createdAt || 0) - new Date(first.createdAt || 0);
+
+  switch (sortKey) {
+    case "oldest":
+      return list.sort((first, second) => new Date(first.createdAt || 0) - new Date(second.createdAt || 0));
+    case "stipend-high":
+      return list.sort((first, second) => (second.stipend || 0) - (first.stipend || 0) || newestFirst(first, second));
+    case "stipend-low":
+      return list.sort((first, second) => (first.stipend || 0) - (second.stipend || 0) || newestFirst(first, second));
+    case "title":
+      return list.sort((first, second) => String(first.title || "").localeCompare(String(second.title || "")));
+    case "match":
+      return list.sort((first, second) => (second.matchScore || 0) - (first.matchScore || 0) || newestFirst(first, second));
+    case "newest":
+    default:
+      return list.sort(newestFirst);
+  }
+};
+
+// Builds the paging envelope shared by every browse response.
+const buildResponse = (gigs, totalResults, { page, limit, skip }, meta) => {
+  const totalPages = Math.max(1, Math.ceil(totalResults / limit));
+
+  return {
+    gigs,
+    count: gigs.length,
+    totalResults,
+    page,
+    limit,
+    totalPages,
+    hasNext: skip + gigs.length < totalResults,
+    hasPrev: page > 1,
+    ...meta,
+  };
+};
+
+// ============================================================
+// Filter options that actually exist in the open gigs, so the browse
+// page never shows a category or city that would return zero results.
+// ============================================================
+const getGigFilterOptions = async (req, res) => {
+  try {
+    if (req.user.role !== "student") {
+      return res.status(403).json({ message: "Only students can browse gigs." });
+    }
+
+    const [categories, locations] = await Promise.all([
+      Gig.distinct("category", { status: "open" }),
+      Gig.distinct("location", { status: "open" }),
+    ]);
+
+    res.status(200).json({
+      categories: categories.filter(Boolean).sort((first, second) => first.localeCompare(second)),
+      locations: [...new Set(locations.filter(Boolean))].sort((first, second) => first.localeCompare(second)).slice(0, 60),
+      defaults: { limit: DEFAULT_LIMIT, maxLimit: MAX_LIMIT },
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   createGig,
   getGigs,
+  getGigFilterOptions,
+  // Exported for tests.
+  getStudentSkillProfile,
+  sortGigs,
+  countOpenGigs,
 };

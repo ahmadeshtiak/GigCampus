@@ -1,7 +1,7 @@
 const express = require("express");
 const rateLimit = require("express-rate-limit");
 
-const { getGigs } = require("../controllers/gigController");
+const { getGigs, getGigFilterOptions } = require("../controllers/gigController");
 
 // Feature 3 (employer gig posting + AI Job Description Enhancer)
 const {
@@ -44,7 +44,13 @@ router.patch("/:id/status", requireEmployer, updateGigStatus);
 router.patch("/:id", requireEmployer, updateGig);
 
 // ---- Feature 4 (students) ----
-// Allow authenticated students to search and filter gigs.
+// Filter values that exist in the open gigs (categories, locations, page sizes).
+// Fixed path, so it must stay above the "/:id" routes.
+router.get("/filters", getGigFilterOptions);
+
+// Allow authenticated students to search, filter, sort and page through gigs.
+// Query: ?page&limit&sort&keywords&skills&jobType&workMode&experienceLevel
+//        &category&minStipend&maxStipend&location&matchOnly&includeApplied
 router.get("/", getGigs);
 
 // Formats errors raised by the Feature 3 handlers above (validation, AI, ownership).
