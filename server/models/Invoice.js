@@ -2,10 +2,11 @@ const mongoose = require("mongoose");
 
 const invoiceSchema = new mongoose.Schema(
   {
+    // Uniqueness is declared once, as an explicit index at the bottom of this file.
+    // Adding `unique: true` here as well makes mongoose log a duplicate-index warning.
     invoiceNumber: {
       type: String,
       required: true,
-      unique: true,
     },
     contractId: {
       type: mongoose.Schema.Types.ObjectId,
