@@ -13,6 +13,7 @@ import {
   Receipt,
   Save,
   Search,
+  Sparkles,
   Star,
   UserRound,
 } from "lucide-react";
@@ -45,6 +46,7 @@ import Leaderboard from "./features/leaderboard/Leaderboard";
 import AdminDashboard from "./features/admin/AdminDashboard";
 import AccountActions from "./features/profile/AccountActions";
 import Invoices from "./features/invoices/Invoices";
+import Certificates from "./features/certificates/Certificates"; // [23201097]
 import earningsArt from "./assets/earnings-card.svg";
 import universityArt from "./assets/university-card.svg";
 
@@ -104,6 +106,7 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           <NavLink to="/ledger" className="nav-item"><ListChecks size={18} /> Earnings ledger</NavLink>
           <NavLink to="/invoices" className="nav-item"><Receipt size={18} /> Invoices</NavLink>
           <NavLink to="/leaderboard" className="nav-item"><Award size={18} /> University rankings</NavLink>
+          <NavLink to="/certificates" className="nav-item"><Award size={18} /> Certificates</NavLink>
           <NavLink to="/profile" className="nav-item"><UserRound size={18} /> Profile</NavLink>
         </nav>
 
@@ -160,6 +163,7 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           <Route path="/profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
           <Route path="/ledger" element={<Ledger user={user} />} />
           <Route path="/invoices" element={<Invoices user={user} />} />
+          <Route path="/certificates" element={<Certificates user={user} />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/post-gig" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />

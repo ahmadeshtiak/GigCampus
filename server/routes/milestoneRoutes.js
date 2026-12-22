@@ -18,6 +18,11 @@ const {
   updateMilestoneStatus,
 } = require("../controllers/milestoneController");
 
+// Scans and certificates [23201097]
+const { autoScanSubmission, holdApprovalWhileScanning } = require("../middleware/submissionScan");
+const { isTextOrCodeFile } = require("../services/submissionScanService");
+const { blockCompletedHire } = require("../controllers/certificateController");
+
 const router = express.Router();
 
 const uploadDir = path.join(__dirname, "../uploads/milestones");
@@ -46,10 +51,10 @@ const fileFilter = (req, file, cb) => {
     "image/png",
     "image/gif",
   ];
-  if (allowedTypes.includes(file.mimetype)) {
+  if (allowedTypes.includes(file.mimetype) || isTextOrCodeFile(file.originalname)) {
     cb(null, true);
   } else {
-    cb(new HttpError(400, "Invalid file type. Upload a PDF, ZIP, DOCX, or image."), false);
+    cb(new HttpError(400, "Invalid file type. Upload a PDF, ZIP, DOCX, image, text, or code file."), false);
   }
 };
 
@@ -65,10 +70,10 @@ router.get("/employer", requireEmployer, getEmployerMilestones);
 router.get("/student", requireStudent, getStudentMilestones);
 router.get("/:id/file", downloadMilestoneFile);
 router.get("/:id", getMilestoneById);
-router.post("/", requireEmployer, createMilestone);
-router.post("/:id/upload", requireStudent, upload.single("file"), uploadMilestoneFile);
+router.post("/", requireEmployer, blockCompletedHire, createMilestone);
+router.post("/:id/upload", requireStudent, upload.single("file"), autoScanSubmission, uploadMilestoneFile);
 router.patch("/:id/subtasks/:subtaskId", requireStudent, updateSubtask);
-router.patch("/:id/status", requireEmployer, updateMilestoneStatus);
+router.patch("/:id/status", requireEmployer, holdApprovalWhileScanning, updateMilestoneStatus);
 
 router.use(errorHandler);
 

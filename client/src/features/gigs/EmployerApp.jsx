@@ -9,6 +9,7 @@ import AccountActions from "../profile/AccountActions";
 import Ledger from "../ledger/Ledger";
 import PendingPayments from "../ledger/PendingPayments";
 import { Milestones } from "../milestones/Milestones";
+import Certificates from "../certificates/Certificates"; // [23201097]
 
 // MODULE 3 / FEATURE 3: Import employer contract workspace [23101024]
 import Contracts from "../contracts/Contracts";
@@ -29,6 +30,7 @@ const NAV = [
   // MODULE 3 / FEATURE 3: Employer contract navigation [23101024]
   { to: "/employer/contracts", label: "Digital Contracts", icon: ListChecks },
 
+  { to: "/employer/certificates", label: "Certificates", icon: Award },
   { to: "/employer/payments", label: "Pending payments", icon: CreditCard },
   { to: "/employer/ledger", label: "Payment receipts", icon: Receipt },
   { to: "/employer/trust", label: "Trust & reviews", icon: Star },
@@ -133,6 +135,7 @@ export default function EmployerApp({ user, onLogout, onProfileUpdated }) {
         {/* MODULE 3 / FEATURE 3: Employer digital contract workspace [23101024] */}
         <Route path="contracts" element={<Contracts user={user} />} />
         <Route path="payments" element={<PendingPayments />} />
+        <Route path="certificates" element={<Certificates user={user} />} />
         <Route path="company" element={<Navigate to="/employer/profile" replace />} />
         <Route path="profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
         <Route path="ledger" element={<Ledger user={user} />} />
