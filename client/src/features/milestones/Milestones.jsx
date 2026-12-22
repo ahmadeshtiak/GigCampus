@@ -3,6 +3,7 @@ import { Check, Clock, Download, FileText, ListChecks, Plus, RefreshCw, Upload, 
 import api from "../../services/api";
 import { Link, useLocation } from "react-router-dom";
 import "./milestones.css";
+import ScanReport from "../scans/ScanReport"; // [23201097]
 
 const STATUS_COLORS = {
   "Pending": "#5366da",
@@ -477,6 +478,7 @@ export function Milestones({ user }) {
                   </button>
                 )}
               </div>
+              <ScanReport milestone={milestone} isEmployer={isEmployer} />
               {milestone.employerFeedback && (
                 <div className="milestone-feedback">
                   <strong>Feedback:</strong> {milestone.employerFeedback}
@@ -518,10 +520,10 @@ export function Milestones({ user }) {
                   <label className="full-width">Submission note
                     <textarea value={submissionNote} onChange={(event) => setSubmissionNote(event.target.value)} maxLength={2000} rows={3} placeholder="Summarize your work or provide a handoff note" />
                   </label>
-                  <label className="full-width">Attach deliverable (optional; PDF, ZIP, DOCX, images up to 10MB)
+                  <label className="full-width">Attach deliverable (optional; PDF, ZIP, DOCX, images, text or code files up to 10MB)
                     <input
                       type="file"
-                      accept=".pdf,.zip,.docx,.doc,.jpg,.jpeg,.png,.gif"
+                      accept=".pdf,.zip,.docx,.doc,.jpg,.jpeg,.png,.gif,.txt,.md,.js,.jsx,.ts,.tsx,.py,.java,.c,.h,.cpp,.cc,.hpp,.cs,.go,.rb,.php,.swift,.kt,.rs,.scala,.sql,.sh,.css,.html,.m,.r,.dart"
                       onChange={(e) => setUploadFile(e.target.files[0])}
                     />
                   </label>

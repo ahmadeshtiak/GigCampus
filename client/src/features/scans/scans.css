@@ -1,0 +1,9 @@
+.scan-report { margin: 12px 0; padding: 12px 14px; border: 1px solid #e2e5f0; border-radius: 8px; font-size: 13px; }
+.scan-report h4 { margin: 0 0 8px; }
+.scan-report dl { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; }
+.scan-report dt { color: #6b7085; }
+.scan-report dd { margin: 0; font-size: 20px; font-weight: 700; }
+.scan-report ul { margin: 8px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+.scan-report p { margin: 8px 0 0; }
+.scan-report .button { margin-top: 8px; }
+.scan-note { color: #6b7085; }

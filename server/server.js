@@ -30,6 +30,8 @@ const adminRoutes = require("./routes/adminRoutes");
 const app = express();
 
 app.use(cors());
+// Scans and certificates [23201097]. Scan routes sit above the 1mb parser because scanner webhooks can be larger.
+app.use("/api/scans", require("./routes/scanRoutes"));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (_req, res) => {
@@ -59,6 +61,7 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/ledger", ledgerRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/certificates", require("./routes/certificateRoutes"));
 
 app.get("/api/demo/student", async (_req, res) => {
   try {
