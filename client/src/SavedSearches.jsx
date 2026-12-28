@@ -570,20 +570,7 @@ function SavedSearches() {
           )}
           {/* Cancel buttoon ends*/}
           
-           {/* Cancel buttoon*/}
-          {!editingId && (
-            <button
-              type="button"
-              onClick={handleCancel}
-              style={{
-                ...styles.button,
-                background: "#e2e8f0",
-                color: "#334155",
-              }}
-            >
-              Clear Form
-            </button>
-          )}
+           
 
         </form>
       </div>
