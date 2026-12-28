@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 
+const { PAYMENT_STATUSES } = require("../constants/payments");
+
 const paymentSchema = new mongoose.Schema(
   {
     type: { type: String, enum: ["milestone", "monthly"], required: true },
@@ -28,15 +30,35 @@ const paymentSchema = new mongoose.Schema(
     employerId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     amount: { type: Number, required: true, min: 0.01, max: 100000000 },
     currency: { type: String, required: true, default: "BDT", uppercase: true },
+    // Pending -> Processing (gateway checkout created) -> Paid, or the original
+    // manual path Pending -> Sent -> Student Confirmed -> Paid.
     status: {
       type: String,
-      enum: ["Pending", "Sent", "Student Confirmed", "Paid"],
+      enum: PAYMENT_STATUSES,
       default: "Pending",
     },
     paymentReference: { type: String, trim: true, maxlength: 120 },
     sentAt: Date,
     studentConfirmedAt: Date,
     paidAt: Date,
+
+    // ---- MODULE 3 / FEATURE 5: automatic gateway release + commission split ----
+
+    // Where the payable amount came from: the finalized contract schedule or the milestone itself.
+    amountSource: { type: String, enum: ["contract", "milestone"], default: "milestone" },
+    contractId: { type: mongoose.Schema.Types.ObjectId, ref: "Contract" },
+
+    // Gateway used for the automatic release (mock / sslcommerz / stripe / bkash).
+    gatewayProvider: { type: String, trim: true, maxlength: 20 },
+    gatewayReference: { type: String, trim: true, maxlength: 120 },
+    checkoutUrl: { type: String, trim: true, maxlength: 600, default: "" },
+    gatewayStatus: { type: String, enum: ["pending", "succeeded", "failed", ""], default: "" },
+    gatewayReleasedAt: Date,
+
+    // Platform commission deducted when the payment was released.
+    commissionRate: { type: Number, min: 0, max: 0.5 },
+    commissionAmount: { type: Number, min: 0 },
+    netAmount: { type: Number, min: 0 },
   },
   { timestamps: true }
 );

@@ -73,7 +73,11 @@ test("GitHub sync stores profile data without persisting the access token", asyn
 
   const profileResponse = await call("/api/github/profile");
   assert.equal(profileResponse.status, 200);
-  assert.equal((await profileResponse.json()).repositories[0].name, "hello-world");
+  const profileBody = await profileResponse.json();
+  assert.equal(profileBody.githubProfile.repositories[0].name, "hello-world");
+  // Free accounts are held to the 2-repository allowance.
+  assert.equal(profileBody.policy.pro, false);
+  assert.equal(profileBody.policy.repoLimit, 2);
 
   const unlinkResponse = await call("/api/github/unlink", { method: "DELETE" });
   assert.equal(unlinkResponse.status, 200);

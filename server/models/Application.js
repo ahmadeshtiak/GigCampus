@@ -68,6 +68,21 @@ const applicationSchema = new mongoose.Schema(
       default: null,
     },
 
+    // ---- Freemium / M2.2: which engine produced the score ----
+    // "keyword" = free plan (tag overlap count only), "llm" = SME Pro semantic score.
+    matchEngine: {
+      type: String,
+      enum: ["none", "keyword", "llm"],
+      default: "none",
+    },
+
+    // Number of the employer's tags/skills that appear in the applicant's CV (free plan).
+    keywordOverlapCount: { type: Number, default: 0 },
+    keywordOverlapTotal: { type: Number, default: 0 },
+
+    // Two-sentence candidate summary written by the LLM (SME Pro only).
+    matchSummary: { type: String, default: "", maxlength: 600 },
+
     // ---- Module 2 / Feature 3: Employer dashboard ----
 
     // The employer's rating of this candidate after the work is done (hired applications only).

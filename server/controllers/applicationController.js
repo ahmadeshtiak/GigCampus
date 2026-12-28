@@ -7,7 +7,11 @@ const Payment = require("../models/Payment");
 
 // ---- Module 2 / Feature 2: ATS Matching Algorithm ----
 const CV = require("../models/CV");
-const { calculateMatch } = require("../services/atsMatchingService");
+const { calculateMatch, keywordOverlap } = require("../services/atsMatchingService");
+// Freemium / M2.2: free plans get keyword overlap only; SME Pro gets the LLM score + summary.
+const User = require("../models/User");
+const { planState } = require("../utils/subscription");
+const { tierName } = require("../constants/billing");
 // ---- End of Feature 2 imports ----
 
 // ---- Module 2 / Feature 3: Employer dashboard ----
@@ -43,64 +47,67 @@ const createApplication = asyncHandler(async (req, res) => {
   const gig = await Gig.findOne({ _id: gigId, status: "open" });
   if (!gig) throw new HttpError(404, "This gig is no longer available.");
 
-  // ---- Module 2 / Feature 2: ATS Matching Algorithm ----
+  // ---- Module 2 / Feature 2 + Freemium / M2.2: ATS Matching ----
+  // Every application records a deterministic keyword overlap. The full LLM score and the
+  // 2-sentence candidate summary are only produced when the employer has SME Pro.
+  const cv = await CV.findOne({ userId: req.user.userId }).lean();
 
-  // Retrieve the student's CV for AI-based matching.
-  const cv = await CV.findOne({
-    userId: req.user.userId,
-  }).lean();
+  const studentProfile = cv
+    ? {
+      skills: cv.skills || [],
+      education: cv.education || [],
+      projects: cv.projects || [],
+      summary: cv.personalInfo?.summary || "",
+    }
+    : { skills: [], education: [], projects: [], summary: "" };
 
-  // Default matching result if the student has no CV.
-  let matchResult = {
-    matchScore: 0,
-    matchExplanation: "Student CV not found. Please complete your profile.",
-    matchedSkills: [],
-    missingSkills: gig.skills || [],
+  const jobRequirements = {
+    title: gig.title,
+    description: gig.description,
+    skills: gig.skills || [],
+    tags: gig.tags || [],
+    experienceLevel: gig.experienceLevel,
+    jobType: gig.jobType,
   };
 
-  // Perform semantic matching when a CV is available.
-  if (cv) {
+  const overlap = keywordOverlap(studentProfile, jobRequirements);
+
+  let matchPayload = {
+    matchEngine: "keyword",
+    matchScore: null,
+    matchExplanation: cv
+      ? `Keyword overlap: ${overlap.keywordOverlapCount} of ${overlap.keywordOverlapTotal} required skills found in the profile.`
+      : "Student CV not found. Please complete your profile.",
+    matchSummary: "",
+    matchedSkills: overlap.matchedSkills,
+    missingSkills: overlap.missingSkills,
+    keywordOverlapCount: overlap.keywordOverlapCount,
+    keywordOverlapTotal: overlap.keywordOverlapTotal,
+  };
+
+  const employer = await User.findById(gig.employerId).select("role subscription");
+  const employerPlan = planState(employer);
+
+  if (cv && employerPlan.active) {
     try {
-      // Extract relevant information from the student's CV.
-      const studentProfile = {
-        skills: cv.skills || [],
-        education: cv.education || [],
-        projects: cv.projects || [],
-        summary: cv.personalInfo?.summary || "",
+      const semantic = await calculateMatch(studentProfile, jobRequirements);
+      matchPayload = {
+        matchEngine: "llm",
+        matchScore: semantic.matchScore,
+        matchExplanation: semantic.matchExplanation,
+        matchSummary: semantic.matchSummary || "",
+        matchedSkills: semantic.matchedSkills,
+        missingSkills: semantic.missingSkills,
+        keywordOverlapCount: overlap.keywordOverlapCount,
+        keywordOverlapTotal: overlap.keywordOverlapTotal,
       };
-
-      // Extract the employer's job requirements.
-      const jobRequirements = {
-        title: gig.title,
-        description: gig.description,
-        skills: gig.skills || [],
-        tags: gig.tags || [],
-        experienceLevel: gig.experienceLevel,
-        jobType: gig.jobType,
-      };
-
-      // Calculate the compatibility score using OpenRouter AI.
-      matchResult = await calculateMatch(
-        studentProfile,
-        jobRequirements
-      );
-
     } catch (error) {
-      // Module 2 / Feature 2: Detailed ATS debugging
-      console.error("========== ATS MATCHING ERROR ==========");
-      console.error("Error message:", error.message);
-      console.error("Full error:", error);
-      console.error("========================================");
-
-      matchResult = {
-        matchScore: null,
-        matchExplanation: "AI matching temporarily unavailable.",
-        matchedSkills: [],
-        missingSkills: [],
-      };
+      // The keyword overlap above is still valid, so the application keeps its data.
+      console.error("ATS MATCHING ERROR:", error.message);
     }
   }
 
+  // ---- End of ATS Matching Algorithm ----
   // ---- End of ATS Matching Algorithm ----
 
   try {
@@ -108,13 +115,9 @@ const createApplication = asyncHandler(async (req, res) => {
       studentId: req.user.userId,
       gigId: gig._id,
 
-      // ---- Module 2 / Feature 2: Store ATS results ----
-      matchScore: matchResult.matchScore,
-      matchExplanation: matchResult.matchExplanation,
-      matchedSkills: matchResult.matchedSkills,
-      missingSkills: matchResult.missingSkills,
-      matchEvaluatedAt:
-        matchResult.matchScore !== null ? new Date() : null,
+      // ---- Module 2 / Feature 2 + Freemium / M2.2: Store ATS results ----
+      ...matchPayload,
+      matchEvaluatedAt: new Date(),
       // ---- End of Feature 2 additions ----
     });
     res.status(201).json({ application });
@@ -128,6 +131,9 @@ const createApplication = asyncHandler(async (req, res) => {
 
 const getEmployerApplications = asyncHandler(async (req, res) => {
   const gigIds = await Gig.distinct("_id", { employerId: req.user.userId });
+  const employer = await User.findById(req.user.userId).select("role subscription");
+  const employerPlan = planState(employer);
+
   const applications = await Application.find({ gigId: { $in: gigIds } })
     .populate(gigDetails)
     .populate("studentId", "name email")
@@ -156,7 +162,89 @@ const getEmployerApplications = asyncHandler(async (req, res) => {
   }));
   // ---- End of Feature 3 addition ----
 
-  res.json({ applications: enriched });
+  // Freemium / M2.2: only SME Pro employers see the LLM score and summary.
+  // Free employers keep the keyword overlap they are entitled to.
+  const visible = employerPlan.active
+    ? enriched
+    : enriched.map((item) => ({
+      ...item,
+      matchScore: null,
+      matchExplanation: item.keywordOverlapTotal
+        ? `Keyword overlap: ${item.keywordOverlapCount} of ${item.keywordOverlapTotal} required skills.`
+        : "",
+      matchSummary: "",
+      matchEngine: item.keywordOverlapTotal ? "keyword" : "none",
+    }));
+
+  res.json({
+    applications: visible,
+    ats: {
+      semantic: employerPlan.active,
+      tier: employerPlan.tierName,
+      upgradeTier: "SME Pro",
+    },
+  });
+});
+
+// Freemium / M2.2 (student side): "Pre-Apply Match Check".
+// Shows a student what a gig needs and which skills they are missing *before* applying,
+// so they can improve their CV or pick a better-fit gig. Student Pro only.
+const previewGigMatch = asyncHandler(async (req, res) => {
+  const { gigId } = req.params;
+  if (!mongoose.isValidObjectId(gigId)) throw new HttpError(400, "Invalid gig id.");
+
+  const student = await User.findById(req.user.userId).select("role subscription");
+  const studentPlan = planState(student);
+
+  if (!studentPlan.active) {
+    throw new HttpError(
+      402,
+      `The Pre-Apply Match Check is a ${tierName("student")} feature. Upgrade to see which skills you are missing before applying.`,
+      [{ field: "subscription", message: "student_pro_required", feature: "preapply_match" }]
+    );
+  }
+
+  const gig = await Gig.findOne({ _id: gigId, status: "open" }).select(
+    "title skills tags description experienceLevel jobType companyName"
+  );
+  if (!gig) throw new HttpError(404, "This gig is no longer available.");
+
+  const cv = await CV.findOne({ userId: req.user.userId }).lean();
+  const studentProfile = {
+    skills: cv?.skills || [],
+    education: cv?.education || [],
+    projects: cv?.projects || [],
+    summary: cv?.personalInfo?.summary || "",
+  };
+
+  const overlap = keywordOverlap(studentProfile, {
+    title: gig.title,
+    description: gig.description,
+    skills: gig.skills || [],
+    tags: gig.tags || [],
+    experienceLevel: gig.experienceLevel,
+    jobType: gig.jobType,
+  });
+
+  const alreadyApplied = await Application.exists({ studentId: req.user.userId, gigId: gig._id });
+
+  const readiness = overlap.keywordOverlapTotal === 0
+    ? "This gig does not list required skills, so there is nothing to compare."
+    : overlap.missingSkills.length === 0
+      ? "You already cover every required skill. This is a strong fit to apply for."
+      : `You cover ${overlap.matchedSkills.length} of ${overlap.keywordOverlapTotal} required skills. Add ${overlap.missingSkills.slice(0, 3).join(", ")} to your CV to strengthen your application.`;
+
+  res.json({
+    gig: { _id: gig._id, title: gig.title, companyName: gig.companyName || "" },
+    alreadyApplied: Boolean(alreadyApplied),
+    hasCv: Boolean(cv),
+    requiredSkills: overlap.requiredSkills,
+    matchedSkills: overlap.matchedSkills,
+    missingSkills: overlap.missingSkills,
+    keywordOverlapCount: overlap.keywordOverlapCount,
+    keywordOverlapTotal: overlap.keywordOverlapTotal,
+    readiness,
+  });
 });
 
 // MODULE 2 / FEATURE 2: Recalculate an existing application's ATS match.
@@ -210,17 +298,37 @@ const recalculateApplicationMatch = asyncHandler(async (req, res) => {
     jobType: gig.jobType,
   };
 
+  // 1-click re-evaluation is an SME Pro feature; free employers get keyword overlap only.
+  const employer = await User.findById(req.user.userId).select("role subscription");
+  const employerPlan = planState(employer);
+
+  if (!employerPlan.active) {
+    const overlap = keywordOverlap(studentProfile, jobRequirements);
+
+    throw new HttpError(
+      402,
+      `Re-evaluating a candidate with the AI match score is a ${tierName("employer")} feature. Upgrade to unlock it. Your current keyword overlap is ${overlap.keywordOverlapCount} of ${overlap.keywordOverlapTotal} skills.`,
+      [{ field: "subscription", message: "sme_pro_required", feature: "ats_reevaluate" }]
+    );
+  }
+
   // Calculate the new ATS compatibility score.
   const matchResult = await calculateMatch(
     studentProfile,
     jobRequirements
   );
 
+  const overlap = keywordOverlap(studentProfile, jobRequirements);
+
   // Update the existing application without changing its status.
+  application.matchEngine = "llm";
   application.matchScore = matchResult.matchScore;
   application.matchExplanation = matchResult.matchExplanation;
+  application.matchSummary = matchResult.matchSummary || "";
   application.matchedSkills = matchResult.matchedSkills;
   application.missingSkills = matchResult.missingSkills;
+  application.keywordOverlapCount = overlap.keywordOverlapCount;
+  application.keywordOverlapTotal = overlap.keywordOverlapTotal;
   application.matchEvaluatedAt = new Date();
 
   await application.save();
@@ -294,6 +402,7 @@ const rateApplication = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  previewGigMatch,
   getStudentApplications,
   createApplication,
   getEmployerApplications,

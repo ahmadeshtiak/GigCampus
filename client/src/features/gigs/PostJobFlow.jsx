@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Check, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, Lock, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
 import { gigApi } from "./gigApi";
 import { composeDescription, linesToList, listToLines } from "./lib/description";
 import { CATEGORIES, COMPENSATION_TYPES, EXPERIENCE_LEVELS, JOB_TYPES, PAYMENT_PERIODS, WORK_MODES } from "./lib/jobOptions";
 import { Alert, Badge, SelectInput, TextArea, TextInput } from "./ui";
+import api from "../../services/api";
 
 const STIPEND_LABEL = {
   Monthly: "Monthly stipend (BDT)",
@@ -119,9 +120,33 @@ function EnhancedEditor({ s, onChange }) {
   );
 }
 
+// Freemium / M1.3: without SME Pro the employer writes plain text themselves; the
+// AI JD Enhancer (rough notes -> structured deliverables and budget) is the paid extra.
+function plainSections(notes, form) {
+  const summary = notes.roleSummary
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  return {
+    jobOverview: summary.join(" ") || `${form.title} at ${form.companyName}.`,
+    keyResponsibilities: notes.skills.length
+      ? notes.skills.map((skill) => `Work with ${skill} on the assigned deliverables.`)
+      : ["Deliver the agreed scope of work."],
+    requiredQualifications: notes.skills.length
+      ? notes.skills.map((skill) => `Working knowledge of ${skill}.`)
+      : ["Willingness to learn on the job."],
+    whatYouWillGain: notes.additionalInstructions.trim() || "Hands-on experience with a real project.",
+    shortDescription: (summary[0] || form.title).slice(0, 200),
+  };
+}
+
 export default function PostJobFlow() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
+
+  // Freemium / M1.3: 2 published gigs per month on the free plan, unlimited on SME Pro.
+  const [usage, setUsage] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [notes, setNotes] = useState({ roleSummary: "", skills: [], additionalInstructions: "" });
   const [errors, setErrors] = useState({});
@@ -137,6 +162,17 @@ export default function PostJobFlow() {
   const runId = useRef(0);
   const ranKey = useRef("");
   const coverImageInput = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/gigs/employer/usage")
+      .then(({ data }) => { if (active) setUsage(data); })
+      .catch(() => { /* the page still works; the server enforces the quota on publish */ });
+    return () => { active = false; };
+  }, []);
+
+  const smePro = Boolean(usage?.features?.aiJdEnhancer);
+  const quota = usage?.quota || null;
 
   const set = (name) => (e) => {
     setForm((f) => ({ ...f, [name]: e.target.value }));
@@ -183,9 +219,17 @@ export default function PostJobFlow() {
   async function runEnhance() {
     const id = ++runId.current;
     ranKey.current = step1Key();
-    setEnh({ status: "loading", error: "" });
     setAccepted(false);
     setEditing(false);
+
+    // Free plan: no AI call at all, the notes become the plain-text description.
+    if (!smePro) {
+      setSections(plainSections(notes, form));
+      setEnh({ status: "ready", error: "" });
+      return;
+    }
+
+    setEnh({ status: "loading", error: "" });
     try {
       const { enhancement } = await gigApi.enhanceDescription(enhancePayload());
       if (id !== runId.current) return; // a newer request superseded this one
@@ -306,16 +350,42 @@ export default function PostJobFlow() {
             />
           </div>
 
-          <div className="gc-note">
-            <Sparkles size={18} aria-hidden="true" />
-            <div>
-              <p className="gc-note-title">AI Writing Assistant</p>
-              <p className="gc-note-text">Your rough notes will be transformed into a structured professional job description.</p>
+          {/* Freemium / M1.3: how many gigs this plan may still publish this month. */}
+          {quota && !quota.unlimited && (
+            <div className={`gc-quota${quota.canPost ? "" : " is-full"}`}>
+              <strong>{quota.remaining} of {quota.limit} free gig posts left this month</strong>
+              <span>
+                {quota.canPost
+                  ? "Drafts do not count. SME Pro removes the limit."
+                  : "You have used this month's free postings. Upgrade to publish now."}
+              </span>
+              <Link to="/upgrade">Upgrade to SME Pro</Link>
             </div>
-          </div>
+          )}
+
+          {smePro ? (
+            <div className="gc-note">
+              <Sparkles size={18} aria-hidden="true" />
+              <div>
+                <p className="gc-note-title">AI Writing Assistant</p>
+                <p className="gc-note-text">Your rough notes will be transformed into a structured professional job description.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="gc-note gc-note-locked">
+              <Lock size={18} aria-hidden="true" />
+              <div>
+                <p className="gc-note-title">AI JD Enhancer is an SME Pro feature</p>
+                <p className="gc-note-text">
+                  Free accounts post plain text. SME Pro turns these rough notes into structured deliverables and a suggested budget.
+                </p>
+                <Link className="gc-note-upgrade" to="/upgrade"><Sparkles size={13} /> Upgrade to SME Pro</Link>
+              </div>
+            </div>
+          )}
 
           <div className="gc-actions gc-actions-end">
-            <button type="button" className="gc-btn gc-btn-primary" onClick={continueToEnhancer}>Continue to AI Enhancer</button>
+            <button type="button" className="gc-btn gc-btn-primary" onClick={continueToEnhancer}>{smePro ? "Continue to AI Enhancer" : "Continue to review"}</button>
           </div>
         </div>
       </div>
@@ -324,16 +394,29 @@ export default function PostJobFlow() {
 
   // ---------------------------------------------------------------- Step 2
   const loading = enh.status === "loading";
-  const bannerText = loading ? "Enhancing your description…" : enh.status === "error" ? "The AI assistant hit a problem" : "AI assistant is ready";
+  const bannerText = smePro
+    ? (loading ? "Enhancing your description…" : enh.status === "error" ? "The AI assistant hit a problem" : "AI assistant is ready")
+    : "Plain-text description (free plan)";
 
   return (
     <div className="gc-page">
-      <h1>AI Job Description Enhancer</h1>
-      <p className="gc-subtitle">Improve clarity and structure while keeping your original requirements in control.</p>
+      <h1>{smePro ? "AI Job Description Enhancer" : "Review your job description"}</h1>
+      <p className="gc-subtitle">
+        {smePro
+          ? "Improve clarity and structure while keeping your original requirements in control."
+          : "Your notes are used word-for-word. SME Pro rewrites them into structured deliverables and a suggested budget."}
+      </p>
 
       <div className="gc-banner" role="status" aria-live="polite">
-        <strong><Sparkles size={15} aria-hidden="true" />{bannerText}</strong>
-        <span>Review the enhanced draft before accepting or publishing.</span>
+        <strong>
+          {smePro ? <Sparkles size={15} aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />}
+          {bannerText}
+        </strong>
+        <span>
+          {smePro
+            ? "Review the enhanced draft before accepting or publishing."
+            : <>Upgrade to SME Pro for the AI JD Enhancer. <Link className="gc-banner-link" to="/upgrade">See plans</Link></>}
+        </span>
       </div>
 
       <div className="gc-two">

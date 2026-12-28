@@ -1,0 +1,102 @@
+/* Freemium / M1.2: GitHub Portfolio Sync plan UI. */
+
+.gh-policy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  border: 1px solid #f3ddc0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: #8a5a1c;
+  background: #fffaf1;
+  font-size: 12px;
+}
+
+.gh-policy.is-pro {
+  border-color: #c8e7d5;
+  color: #1c7a4d;
+  background: #f1fbf5;
+}
+
+.gh-policy-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.gh-policy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: #fff2dc;
+  color: #8a5a1c;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.gh-policy-badge.is-pro {
+  background: #e8f7ef;
+  color: #1c7a4d;
+}
+
+.gh-upsell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9px;
+  padding: 7px 12px;
+  color: #fff;
+  background: var(--primary);
+  font-size: 11.5px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gh-upsell:hover { background: var(--primary-dark); }
+
+.gh-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 13px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.gh-refresh:hover:not(:disabled) { border-color: #c9cbe8; }
+.gh-refresh:disabled { color: #b3b8c6; cursor: not-allowed; }
+
+.gh-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: #1c7a4d;
+  background: #e8f7ef;
+  font-size: 10.5px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.gh-count-note {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}

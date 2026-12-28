@@ -149,3 +149,69 @@ No other variable changes: `MONGO_URI`, `JWT_SECRET`, `RESEND_API_KEY`, `EMAIL_F
   provider is unavailable.
 * `mock` is a development-only AI provider; in production a missing key returns 503 instead of a
   generated summary.
+
+---
+
+## 8. Freemium tiers across M1.2, M1.3 and M2.2
+
+The business model now has **two paid tiers**, stored in the same `User.subscription.plan`
+field (`"pro"`); the **account role decides the tier**:
+
+| Stored | Student account | Employer account |
+|---|---|---|
+| `free` | Free (CV builder, 1 template, 2 GitHub repos) | Free (2 gig posts/month, keyword overlap) |
+| `pro` | **Student Pro** — ৳299/mo · ৳2,499/yr | **SME Pro** — ৳499/mo · ৳4,499/yr |
+
+Resolution: `utils/subscription.js → planState(user)` returns `{ role, plan, tierName, features, limits }`.
+Free limits live in `constants/billing.js → FREE_LIMITS` (GitHub repos = 2, gig posts/month = 2).
+
+### M1.2 — GitHub Portfolio Sync (`services/githubService.js`, `controllers/githubController.js`)
+
+| | Free | Student Pro |
+|---|---|---|
+| Repositories synced | 2 most recently updated (forks excluded) | Unlimited |
+| Commit stats | Refresh only when the student presses **Manual refresh** | Refresh themselves when older than 6 h (`GET /api/github/profile`) |
+| Badge | — | **Verified Coder** (`githubProfile.verifiedCoder`) |
+
+The API returns the rule with the data (`policy: { repoLimit, unlimitedRepos, autoStats, verifiedBadge }`),
+so the UI never guesses. Auto-refresh uses GitHub's **public endpoints** — no personal access
+token is ever stored on the server.
+
+### M1.3 — SME Job Posting & JD Enhancer (`controllers/gigPostingController.js`, `utils/gigQuota.js`)
+
+| | Free | SME Pro |
+|---|---|---|
+| Published gigs | 2 per calendar month (drafts never count) | Unlimited |
+| `POST /api/gigs/enhance-description` | 402 `sme_pro_required` | AI JD Enhancer (rough notes → deliverables & budget) |
+
+`GET /api/gigs/employer/usage` returns `{ quota: { limit, used, remaining, canPost }, features }`.
+The quota is enforced when a gig actually *publishes* (create with `status: "open"`, or `draft → open`).
+The free UI still posts normally — it just composes the plain-text description locally.
+
+### M2.2 — AI ATS Match Score & Summary (`controllers/applicationController.js`, `services/atsMatchingService.js`)
+
+| | Free | Paid |
+|---|---|---|
+| Employer view | Keyword tag overlap count (`keywordOverlapCount/Total`) — deterministic, no AI call | SME Pro: LLM semantic `matchScore` (%), **2-sentence** `matchSummary`, and 1-click re-evaluation |
+| `POST /api/applications/:id/recalculate-match` | 402 `sme_pro_required` | Re-runs the LLM evaluation |
+| Student side | — | Student Pro: `GET /api/applications/preview/:gigId` → required / matched / **missing** skills before applying |
+
+Every application stores `matchEngine` (`keyword` | `llm`) so the UI and the API never present a
+keyword count as an AI percentage. The LLM fallback (`calculateFallbackMatch`) uses the same
+skills + tags list as the keyword engine, so the two numbers stay consistent.
+
+### Files added/changed for these tiers
+
+| File | Responsibility |
+|---|---|
+| `server/constants/billing.js` | Both tier catalogues, feature keys, `FREE_LIMITS` |
+| `server/utils/subscription.js` | Role-aware `planState`, `hasFeature`, `assertFeature` |
+| `server/middleware/requirePro.js` | `requirePro(feature)`, `requireTierFeature(feature, role)` |
+| `server/utils/gigQuota.js` | Monthly publication allowance |
+| `server/services/atsMatchingService.js` | `keywordOverlap()` (free) + LLM score/summary (paid) |
+| `server/tests/freemiumTiers.test.js` | 16 offline tests for tiers, limits, policy and keyword matching |
+| `client/src/GitHubPortfolio.jsx` | Repo limit, Verified Coder badge, auto-refresh state |
+| `client/src/features/gigs/PostJobFlow.jsx` | Quota banner, locked AI JD Enhancer, plain-text mode |
+| `client/src/features/applications/EmployerApplications.jsx` | Keyword badge vs AI score + summary + re-evaluate |
+| `client/src/features/gigs/ExploreGigs.jsx` | Pre-Apply Match Check panel |
+| `client/src/features/billing/Subscription.jsx` | Role-aware pricing page (Student Pro / SME Pro) |

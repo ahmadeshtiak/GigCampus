@@ -10,12 +10,21 @@ const {
   markPaymentSent,
   confirmPaymentReceived,
   finalizePayment,
+  releasePayment,
+  gatewayCallback,
   getMyLedger,
   getEmployerReceipts,
 } = require("../controllers/ledgerController");
 const { errorHandler } = require("../middleware/errorHandler");
 
 const router = express.Router();
+
+// MODULE 3 / FEATURE 5: gateway callback (SSLCommerz / Stripe / bKash post here after
+// checkout). It must stay above the auth middleware: the provider calls it, so the
+// gateway reference is re-verified with the provider instead of trusting the caller.
+router.post("/payments/gateway/callback", gatewayCallback);
+router.get("/payments/gateway/callback", gatewayCallback);
+
 router.use(authMiddleware);
 router.get("/student", requireStudent, getMyLedger);
 router.get("/employer", requireEmployer, getEmployerReceipts);
@@ -26,5 +35,9 @@ router.post("/milestones/:id/release", requireEmployer, rejectLegacyPaymentRelea
 router.patch("/payments/:id/sent", requireEmployer, markPaymentSent);
 router.patch("/payments/:id/confirm", requireStudent, confirmPaymentReceived);
 router.patch("/payments/:id/complete", requireEmployer, finalizePayment);
+
+// Automatic gateway release: start or retry it for a pending / failed payment.
+router.post("/payments/:id/release", requireEmployer, releasePayment);
+
 router.use(errorHandler);
 module.exports = router;

@@ -8,12 +8,14 @@ const {
   enhanceDescription,
   createGig,
   getEmployerGigs,
+  getPostingUsage,
   updateGig,
   updateGigStatus,
 } = require("../controllers/gigPostingController");
 
 const authMiddleware = require("../middleware/authMiddleware");
 const { requireEmployer } = require("../middleware/requireEmployer");
+const { requireTierFeature } = require("../middleware/requirePro");
 const { errorHandler } = require("../middleware/errorHandler");
 
 const router = express.Router();
@@ -33,8 +35,11 @@ const enhanceLimiter = rateLimit({
 
 // ---- Feature 3 (employers) ----
 // Fixed paths MUST stay above the "/:id" routes.
-router.post("/enhance-description", requireEmployer, enhanceLimiter, enhanceDescription);
+// Freemium / M1.3: the AI JD Enhancer is an SME Pro feature.
+router.post("/enhance-description", requireEmployer, requireTierFeature("ai_jd", "employer"), enhanceLimiter, enhanceDescription);
 router.get("/employer", requireEmployer, getEmployerGigs);
+// What the current plan still allows (2 gigs/month on free, unlimited on SME Pro).
+router.get("/employer/usage", requireEmployer, getPostingUsage);
 
 // Create / publish a gig (status "open") or save a draft (status "draft").
 // This replaces the earlier createGig in gigController.js, which is no longer routed.

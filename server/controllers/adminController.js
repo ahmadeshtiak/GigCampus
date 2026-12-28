@@ -2,8 +2,11 @@ const mongoose = require("mongoose");
 const Dispute = require("../models/Dispute");
 const LedgerEntry = require("../models/LedgerEntry");
 const User = require("../models/User");
+const Withdrawal = require("../models/Withdrawal");
 const asyncHandler = require("../utils/asyncHandler");
 const HttpError = require("../utils/httpError");
+// MODULE 3 / FEATURE 5: wallet payouts are released by an operator.
+const { completeWithdrawal, rejectWithdrawal } = require("../services/walletService");
 
 const getAdminOverview = asyncHandler(async (_req, res) => {
   const [users, transactions, disputes] = await Promise.all([
@@ -112,8 +115,55 @@ const resolveDispute = asyncHandler(async (req, res) => {
   res.json({ dispute });
 });
 
+// ============================================================
+// MODULE 3 / FEATURE 5: student wallet payouts.
+// The student requests a withdrawal in the app; an operator pays the bank / mobile
+// wallet transfer and records it here.
+// ============================================================
+const listWithdrawals = asyncHandler(async (req, res) => {
+  const status = req.query.status;
+  const filters = status ? { status } : {};
+
+  const withdrawals = await Withdrawal.find(filters)
+    .populate("userId", "name email university")
+    .sort({ status: 1, createdAt: 1 })
+    .limit(200)
+    .lean();
+
+  res.json({ withdrawals });
+});
+
+const processWithdrawal = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(400, "Invalid withdrawal id.");
+
+  const action = req.body?.action;
+  if (!["pay", "reject"].includes(action)) {
+    throw new HttpError(400, "Choose either pay or reject for this withdrawal.");
+  }
+
+  const result = action === "pay"
+    ? await completeWithdrawal(req.params.id, {
+      payoutReference: req.body?.payoutReference,
+      processedBy: req.user.userId,
+    })
+    : await rejectWithdrawal(req.params.id, {
+      reason: req.body?.reason,
+      processedBy: req.user.userId,
+    });
+
+  res.json({
+    withdrawal: result.withdrawal,
+    wallet: {
+      availableBalance: result.wallet?.availableBalance,
+      pendingBalance: result.wallet?.pendingBalance,
+    },
+  });
+});
+
 module.exports = {
   getAdminOverview,
+  listWithdrawals,
+  processWithdrawal,
   getUsers,
   setUserBan,
   getPendingVerifications,

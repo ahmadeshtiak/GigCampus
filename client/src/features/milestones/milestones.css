@@ -619,3 +619,50 @@
     align-self: flex-end;
   }
 }
+
+/* MODULE 3 / FEATURE 5: automatic payment release feedback. */
+.milestone-release-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #c8e7d5;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: #1c7a4d;
+  background: #f1fbf5;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.milestone-release-notice.is-warn {
+  border-color: #f3ddc0;
+  color: #8a5a1c;
+  background: #fffaf1;
+}
+
+.milestone-release-notice button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.milestone-release-notice button:hover { background: rgba(0, 0, 0, 0.06); }
+
+.milestone-wallet-credit {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  color: #15803d;
+  font-size: 10.5px;
+  font-weight: 650;
+}

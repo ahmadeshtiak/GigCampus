@@ -1,20 +1,36 @@
-import { useEffect, useState } from "react";
-import { Check, CodeXml, RefreshCw, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { BadgeCheck, Check, CodeXml, Lock, RefreshCw, Sparkles, Trash2, X } from "lucide-react";
 import api from "./services/api";
+import "./githubPortfolio.css";
+
+// ============================================================
+// Freemium / M1.2: GitHub Portfolio Sync.
+//   Free — up to 2 public repositories, manual refresh.
+//   Pro  — unlimited repositories, auto-updating commit stats, "Verified Coder" badge.
+// The server decides the policy and returns it with the profile, so the UI never guesses.
+// ============================================================
 
 export default function GitHubPortfolio() {
   const [username, setUsername] = useState("");
   const [token, setToken] = useState("");
   const [githubProfile, setGithubProfile] = useState(null);
+  const [policy, setPolicy] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const applyPayload = useCallback((payload) => {
+    if (payload.githubProfile !== undefined) setGithubProfile(payload.githubProfile);
+    if (payload.policy) setPolicy(payload.policy);
+  }, []);
 
   useEffect(() => {
     const fetchGitHubProfile = async () => {
       try {
-        const response = await api.get("/github/profile");
-        setGithubProfile(response.data);
+        const { data } = await api.get("/github/profile");
+        applyPayload(data);
       } catch (err) {
         if (err.response?.status !== 404) {
           setError(err.response?.data?.message || "Failed to fetch GitHub profile.");
@@ -23,7 +39,7 @@ export default function GitHubPortfolio() {
     };
 
     fetchGitHubProfile();
-  }, []);
+  }, [applyPayload]);
 
   const handleSync = async (event) => {
     event.preventDefault();
@@ -32,15 +48,31 @@ export default function GitHubPortfolio() {
     setSuccess("");
 
     try {
-      const response = await api.post("/github/sync", { username, token });
-      setGithubProfile(response.data.githubProfile);
-      setSuccess("GitHub profile synced successfully!");
+      const { data } = await api.post("/github/sync", { username, token });
+      applyPayload(data);
+      setSuccess(data.message || "GitHub profile synced.");
       setUsername("");
       setToken("");
     } catch (err) {
       setError(err.response?.data?.message || "Failed to sync GitHub profile.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { data } = await api.post("/github/refresh");
+      applyPayload(data);
+      setSuccess(data.message || "Commit stats refreshed.");
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to refresh GitHub stats.");
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -63,6 +95,8 @@ export default function GitHubPortfolio() {
     }
   };
 
+  const isPro = Boolean(policy?.pro);
+
   return (
     <div className="page">
       <div className="page-heading">
@@ -70,6 +104,12 @@ export default function GitHubPortfolio() {
           <p className="eyebrow">Portfolio Integration</p>
           <h1>GitHub Portfolio Sync</h1>
         </div>
+        {githubProfile && (
+          <button className="gh-refresh" onClick={handleRefresh} disabled={refreshing || loading}>
+            <RefreshCw size={15} className={refreshing ? "spin" : ""} />
+            {refreshing ? "Refreshing…" : isPro ? "Refresh stats" : "Manual refresh"}
+          </button>
+        )}
       </div>
 
       {error && (
@@ -91,6 +131,28 @@ export default function GitHubPortfolio() {
         </div>
       )}
 
+      {/* Free vs Pro policy bar */}
+      {policy && (
+        <div className={`gh-policy${isPro ? " is-pro" : ""}`}>
+          <div className="gh-policy-main">
+            <span className={`gh-policy-badge${isPro ? " is-pro" : ""}`}>
+              {isPro ? <><BadgeCheck size={13} /> {policy.tier}</> : <><Lock size={13} /> Free plan</>}
+            </span>
+            <span>
+              {isPro
+                ? "Unlimited repositories · commit stats refresh themselves every few hours."
+                : `Up to ${policy.repoLimit} public repositories · manual refresh only.`}
+            </span>
+          </div>
+
+          {!isPro && (
+            <Link className="gh-upsell" to="/upgrade">
+              <Sparkles size={14} /> Upgrade for unlimited repos, auto stats & Verified Coder
+            </Link>
+          )}
+        </div>
+      )}
+
       {!githubProfile ? (
         <div className="card">
           <div className="card-header">
@@ -99,6 +161,7 @@ export default function GitHubPortfolio() {
           </div>
           <p className="card-description">
             Automatically fetch your public repositories, top languages, and commit history to showcase your developer portfolio.
+            {policy && !isPro && ` The free plan keeps your ${policy.repoLimit} most recently updated repositories.`}
           </p>
           <form onSubmit={handleSync} className="form-grid">
             <label>
@@ -138,14 +201,24 @@ export default function GitHubPortfolio() {
         <div className="card">
           <div className="card-header">
             <CodeXml size={24} />
-            <h2>{githubProfile.username}</h2>
+            <h2>
+              {githubProfile.username}
+              {githubProfile.verifiedCoder && (
+                <span className="gh-verified" title="Verified Coder — Student Pro">
+                  <BadgeCheck size={14} /> Verified Coder
+                </span>
+              )}
+            </h2>
             <button className="button secondary danger" onClick={handleUnlink} disabled={loading}>
               <Trash2 size={16} />
               Unlink
             </button>
           </div>
           <p className="card-description">
-            Last synced: {new Date(githubProfile.lastSyncedAt).toLocaleString()}
+            Last synced: {githubProfile.lastSyncedAt ? new Date(githubProfile.lastSyncedAt).toLocaleString() : "—"}
+            {isPro
+              ? githubProfile.statsUpdatedAt && ` · commit stats updated ${new Date(githubProfile.statsUpdatedAt).toLocaleString()}`
+              : " · stats update when you press Manual refresh"}
           </p>
 
           <section>
@@ -173,10 +246,17 @@ export default function GitHubPortfolio() {
           </section>
 
           <section>
-            <h3>Repositories ({githubProfile.repositories?.length || 0})</h3>
+            <h3>
+              Repositories ({githubProfile.repositories?.length || 0})
+              {!isPro && policy?.repoLimit && (
+                <span className="gh-count-note">
+                  of your GitHub repos — free plan shows {policy.repoLimit}
+                </span>
+              )}
+            </h3>
             <div className="repo-grid">
               {githubProfile.repositories?.length > 0 ? (
-                githubProfile.repositories.slice(0, 10).map((repo) => (
+                githubProfile.repositories.map((repo) => (
                   <a
                     key={repo.url}
                     href={repo.url}
@@ -205,7 +285,7 @@ export default function GitHubPortfolio() {
             <h3>Recent Commits</h3>
             <div className="commit-list">
               {githubProfile.commitHistory?.length > 0 ? (
-                githubProfile.commitHistory.slice(0, 10).map((commit, index) => (
+                githubProfile.commitHistory.slice(0, isPro ? 20 : 10).map((commit, index) => (
                   <div key={`${commit.repo}-${commit.date}-${index}`} className="commit-item">
                     <span className="commit-repo">{commit.repo}</span>
                     <p className="commit-message">{commit.message}</p>

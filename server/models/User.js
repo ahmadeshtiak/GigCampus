@@ -122,6 +122,17 @@ const userSchema = new mongoose.Schema(
 
     githubProfile: {
       username: String,
+      // ---- Freemium / M1.2: GitHub Portfolio Sync ----
+      // The personal access token is never stored: Pro auto-refresh reads public data only.
+      publicRepos: Number,
+      followers: Number,
+      totalRepositories: Number,
+      // How many repositories are stored, and the cap that applied when syncing.
+      repoCount: Number,
+      repoLimit: { type: Number, default: null },
+      // Pro badges/behaviour: "Verified Coder" and auto-updating commit stats.
+      verifiedCoder: { type: Boolean, default: false },
+      statsUpdatedAt: Date,
       repositories: [
         {
           name: String,

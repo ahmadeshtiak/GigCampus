@@ -16,6 +16,7 @@ import {
   Sparkles,
   Star,
   UserRound,
+  Wallet as WalletIcon,
 } from "lucide-react";
 import "./App.css";
 
@@ -42,6 +43,8 @@ import Reviews, { TrustScoreBadge } from "./features/reviews/Reviews";
 
 import Profile from "./features/profile/Profile";
 import Ledger from "./features/ledger/Ledger";
+// MODULE 3 / FEATURE 5: milestone payments land in the student's withdrawable wallet.
+import Wallet from "./features/wallet/Wallet";
 import Leaderboard from "./features/leaderboard/Leaderboard";
 import AdminDashboard from "./features/admin/AdminDashboard";
 import AccountActions from "./features/profile/AccountActions";
@@ -103,6 +106,8 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           <NavLink to="/saved-searches" className="nav-item"> {/*Creates clickable navigation link & Specifies which page to open when clicked [by-23101024]*/}
             <Save size={18} />Saved Searches {/*Saved Searches icon/text size=18 [by-23101024] */}
           </NavLink>
+          {/* MODULE 3 / FEATURE 5: released milestone payments are credited here. */}
+          <NavLink to="/wallet" className="nav-item"><WalletIcon size={18} /> Wallet</NavLink>
           <NavLink to="/ledger" className="nav-item"><ListChecks size={18} /> Earnings ledger</NavLink>
           <NavLink to="/invoices" className="nav-item"><Receipt size={18} /> Invoices</NavLink>
           <NavLink to="/leaderboard" className="nav-item"><Award size={18} /> University rankings</NavLink>
@@ -161,6 +166,7 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
 
           <Route path="/saved-searches" element={<SavedSearches />} /> {/*registerinf the Saved Searches page as a route in React / (1. in short - basically define url then display the Saved Search content when visiting the url) [by-23101024] */}
           <Route path="/profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
+          <Route path="/wallet" element={<Wallet />} />
           <Route path="/ledger" element={<Ledger user={user} />} />
           <Route path="/invoices" element={<Invoices user={user} />} />
           <Route path="/certificates" element={<Certificates user={user} />} />

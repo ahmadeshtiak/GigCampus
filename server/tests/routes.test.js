@@ -11,6 +11,7 @@ process.env.JWT_SECRET = "test-secret";
 process.env.RESEND_API_KEY = process.env.RESEND_API_KEY || "re_test_key"; // emailService.js builds a Resend client on import
 
 const gigRoutes = require("../routes/gigRoutes");
+const User = require("../models/User");
 
 const app = express();
 app.use(express.json());
@@ -25,6 +26,21 @@ test.before(async () => {
 test.after(() => server.close());
 
 const token = (role) => jwt.sign({ userId: new mongoose.Types.ObjectId().toString(), role }, "test-secret");
+
+// These are HTTP tests with no database, so the plan lookup is stubbed.
+// The AI JD Enhancer is an SME Pro feature (freemium / M1.3), so the plan decides the answer.
+const originalFindById = User.findById;
+const employerPlan = (active) => ({
+  role: "employer",
+  isBanned: false,
+  subscription: active
+    ? { plan: "pro", status: "active", billingCycle: "monthly", startedAt: new Date(), currentPeriodEnd: new Date(Date.now() + 86400000) }
+    : { plan: "free", status: "none" },
+});
+const withEmployerPlan = (active) => {
+  User.findById = () => ({ select: async () => employerPlan(active) });
+};
+test.after(() => { User.findById = originalFindById; });
 const call = (path, { method = "GET", body, auth } = {}) =>
   fetch(base + path, {
     method,
@@ -46,7 +62,17 @@ test("students cannot use employer endpoints", async () => {
   assert.equal((await call("/api/gigs/employer", { auth })).status, 403);
 });
 
-test("employers can enhance a description", async () => {
+test("the AI JD Enhancer is locked for free employers", async () => {
+  withEmployerPlan(false);
+  const res = await call("/api/gigs/enhance-description", { method: "POST", body: enhanceBody, auth: token("employer") });
+  assert.equal(res.status, 402);
+  const body = await res.json();
+  assert.match(body.message, /SME Pro/);
+  assert.equal(body.errors[0].message, "sme_pro_required");
+});
+
+test("SME Pro employers can enhance a description", async () => {
+  withEmployerPlan(true);
   const res = await call("/api/gigs/enhance-description", { method: "POST", body: enhanceBody, auth: token("employer") });
   assert.equal(res.status, 200);
   const { enhancement } = await res.json();
@@ -54,6 +80,7 @@ test("employers can enhance a description", async () => {
 });
 
 test("validation errors return 422 with field messages", async () => {
+  withEmployerPlan(true);
   const res = await call("/api/gigs/enhance-description", { method: "POST", body: { title: "x", roleSummary: "short" }, auth: token("employer") });
   assert.equal(res.status, 422);
   assert.ok((await res.json()).errors.length >= 2);

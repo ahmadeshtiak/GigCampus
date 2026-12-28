@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { GraduationCap, RefreshCw, Search, Star, X } from "lucide-react";
+import { GraduationCap, Lock, RefreshCw, Search, Sparkles, Star, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../services/api";
 import {
@@ -71,6 +71,9 @@ function ApplicantCard({
   const student = application.studentId;
   const { average, count } = application.pastRating || { average: null, count: 0 };
   const hasScore = isScore(application.matchScore);
+  // Freemium / M2.2: free employers see a keyword overlap count, SME Pro sees the AI score.
+  const keywordCount = application.keywordOverlapCount ?? 0;
+  const keywordTotal = application.keywordOverlapTotal ?? 0;
 
   return (
     <article
@@ -84,11 +87,15 @@ function ApplicantCard({
           <h3>{student?.name || "Student"}</h3>
           {student?.email && <p className="ek-muted">{student.email}</p>}
         </div>
-        {hasScore && (
-          <span className={`ek-score ek-score-${scoreTone(application.matchScore)}`} title="ATS match">
+        {hasScore ? (
+          <span className={`ek-score ek-score-${scoreTone(application.matchScore)}`} title="AI semantic match (SME Pro)">
             {application.matchScore}%
           </span>
-        )}
+        ) : keywordTotal > 0 ? (
+          <span className="ek-keyword" title="Keyword tag overlap (free plan)">
+            {keywordCount}/{keywordTotal} skills
+          </span>
+        ) : null}
       </header>
 
       <p className="ek-gig">{application.gigId?.title || "Opportunity"}</p>
@@ -119,13 +126,27 @@ function ApplicantCard({
       )}
 
       <details className="ek-ats">
-        <summary>ATS details</summary>
+        <summary>ATS details{hasScore ? " (AI)" : " (keyword)"}</summary>
+
+        {hasScore && application.matchSummary && (
+          <p className="ek-summary">{application.matchSummary}</p>
+        )}
         <p>{application.matchExplanation || "No matching explanation available."}</p>
         <p><strong>Matched:</strong> {application.matchedSkills?.length ? application.matchedSkills.join(", ") : "None"}</p>
         <p><strong>Missing:</strong> {application.missingSkills?.length ? application.missingSkills.join(", ") : "None"}</p>
-        <button type="button" onClick={() => onRecalculate(application)} disabled={recalculating}>
-          {recalculating ? "Recalculating…" : "Recalculate ATS"}
-        </button>
+        {keywordTotal > 0 && (
+          <p className="ek-muted">Keyword tag overlap: {keywordCount} of {keywordTotal}.</p>
+        )}
+
+        {hasScore ? (
+          <button type="button" onClick={() => onRecalculate(application)} disabled={recalculating}>
+            {recalculating ? "Re-evaluating…" : "Re-evaluate with AI"}
+          </button>
+        ) : (
+          <Link className="ek-ats-upsell" to="/upgrade">
+            <Lock size={13} /> SME Pro: full AI match score, 2-sentence summary &amp; 1-click re-evaluation
+          </Link>
+        )}
       </details>
 
       {/* Keyboard and touch alternative to dragging. */}
@@ -146,6 +167,8 @@ function ApplicantCard({
 
 export default function EmployerApplications() {
   const [applications, setApplications] = useState([]);
+  // Freemium / M2.2: which ATS mode the server is giving this employer.
+  const [atsPlan, setAtsPlan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -163,6 +186,7 @@ export default function EmployerApplications() {
     try {
       const { data } = await api.get("/applications/employer");
       setApplications(data.applications);
+      if (data.ats) setAtsPlan(data.ats);
       setError("");
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -176,7 +200,10 @@ export default function EmployerApplications() {
     let active = true;
     api.get("/applications/employer")
       .then(({ data }) => {
-        if (active) setApplications(data.applications);
+        if (active) {
+          setApplications(data.applications);
+          if (data.ats) setAtsPlan(data.ats);
+        }
       })
       .catch((requestError) => {
         if (active) setError(getErrorMessage(requestError));
@@ -238,10 +265,10 @@ export default function EmployerApplications() {
     setError("");
     try {
       const { data } = await api.post(`/applications/${application._id}/recalculate-match`);
-      const { matchScore, matchExplanation, matchedSkills, missingSkills, matchEvaluatedAt } = data.application;
+      const { matchScore, matchExplanation, matchSummary, matchedSkills, missingSkills, matchEvaluatedAt } = data.application;
       setApplications((current) => current.map((item) =>
         item._id === application._id
-          ? { ...item, matchScore, matchExplanation, matchedSkills, missingSkills, matchEvaluatedAt }
+          ? { ...item, matchScore, matchExplanation, matchSummary, matchedSkills, missingSkills, matchEvaluatedAt }
           : item
       ));
     } catch (requestError) {
@@ -379,6 +406,20 @@ export default function EmployerApplications() {
 
           {filtering && visible.length === 0 && (
             <p className="ek-message">No applicants match these filters. Try widening them.</p>
+          )}
+
+          {/* Freemium / M2.2: keyword overlap on free, AI score + summary on SME Pro. */}
+          {atsPlan && (
+            <div className={`ek-ats-banner${atsPlan.semantic ? " is-pro" : ""}`}>
+              {atsPlan.semantic ? (
+                <span><Sparkles size={14} /> {atsPlan.tier}: AI semantic match score, 2-sentence summaries and 1-click re-evaluation are on.</span>
+              ) : (
+                <>
+                  <span><Lock size={14} /> Free plan: applicants show a keyword overlap count only.</span>
+                  <Link to="/upgrade">Unlock AI match score &amp; summaries with SME Pro</Link>
+                </>
+              )}
+            </div>
           )}
 
           <div className="ek-board" aria-label="Hiring pipeline">

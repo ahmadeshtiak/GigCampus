@@ -126,3 +126,68 @@
 @media (max-width: 900px) {
   .ek-board { grid-template-columns: repeat(5, 260px); }
 }
+
+/* Freemium / M2.2: ATS plan banner, keyword badge and Pro upsell. */
+.ek-ats-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #f3ddc0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: #8a5a1c;
+  background: #fffaf1;
+  font-size: 11.5px;
+}
+
+.ek-ats-banner.is-pro {
+  border-color: #c8e7d5;
+  color: #1c7a4d;
+  background: #f1fbf5;
+}
+
+.ek-ats-banner span { display: inline-flex; align-items: center; gap: 6px; }
+
+.ek-ats-banner a {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ek-ats-banner a:hover { text-decoration: underline; }
+
+.ek-keyword {
+  flex: none;
+  border-radius: 999px;
+  padding: 4px 9px;
+  color: #4b5563;
+  background: #f1f2f7;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ek-summary {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.ek-ats-upsell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.ek-ats-upsell:hover { text-decoration: underline; }

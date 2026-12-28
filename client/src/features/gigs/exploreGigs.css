@@ -431,3 +431,94 @@
   .gigs-pager { justify-content: center; }
   .gigs-pager-numbers button { min-width: 30px; height: 30px; }
 }
+
+/* Freemium / M2.2: Pre-Apply Match Check (Student Pro). */
+.gigs-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  flex: none;
+}
+
+.gigs-precheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  border: 1px solid #d8d3f7;
+  border-radius: 8px;
+  padding: 0 11px;
+  color: var(--primary-dark);
+  background: #f6f5ff;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gigs-precheck:hover:not(:disabled) { border-color: var(--primary); }
+.gigs-precheck:disabled { color: #b3b8c6; background: #f7f8fb; cursor: not-allowed; }
+
+.gigs-precheck-panel {
+  border: 1px solid #c8e7d5;
+  border-radius: 11px;
+  padding: 12px 14px;
+  background: #f1fbf5;
+  font-size: 12px;
+}
+
+.gigs-precheck-panel.is-locked {
+  border-color: #f3ddc0;
+  background: #fffaf1;
+}
+
+.gigs-precheck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.gigs-precheck-head strong { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+
+.gigs-precheck-head button {
+  border: 0;
+  border-radius: 6px;
+  padding: 3px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gigs-precheck-head button:hover { background: rgba(0, 0, 0, 0.06); }
+
+.gigs-precheck-text { margin: 0 0 6px; color: var(--muted); line-height: 1.5; }
+.gigs-precheck-text a { color: var(--primary-dark); font-weight: 750; }
+
+.gigs-precheck-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gigs-precheck-skills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gigs-precheck-skills .is-have { color: #1c7a4d; background: #e8f7ef; }
+.gigs-precheck-skills .is-missing { color: #a63e3e; background: #fff1f0; }
+
+@media (max-width: 720px) {
+  .gigs-card-actions { flex-direction: column; width: 100%; }
+  .gigs-precheck, .gigs-card-actions .application-primary-link { width: 100%; }
+}

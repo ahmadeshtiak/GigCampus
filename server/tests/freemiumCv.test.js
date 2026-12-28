@@ -279,12 +279,21 @@ test("an unknown template is rejected with a field error", async () => {
 });
 
 // ---- Subscription endpoints --------------------------------------------------------------
-test("the plan catalogue is public", async () => {
+test("the plan catalogue is public and exposes both marketplace tiers", async () => {
   const response = await call("/api/subscription/plans");
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.deepEqual(body.plans.map((plan) => plan.id), ["free", "pro"]);
-  assert.ok(body.plans[1].monthlyPrice > 0);
+  // Both sides of the marketplace: students (free/pro) and employers (sme_free/sme_pro).
+  assert.deepEqual(body.plans.map((plan) => plan.id), ["free", "pro", "sme_free", "sme_pro"]);
+  assert.ok(body.plans[1].monthlyPrice > 0, "Student Pro has a price");
+  assert.ok(body.plans[3].monthlyPrice > 0, "SME Pro has a price");
+
+  // ?role= narrows the table to one side.
+  const studentOnly = await (await call("/api/subscription/plans?role=student")).json();
+  assert.deepEqual(studentOnly.plans.map((plan) => plan.id), ["free", "pro"]);
+
+  const employerOnly = await (await call("/api/subscription/plans?role=employer")).json();
+  assert.deepEqual(employerOnly.plans.map((plan) => plan.id), ["sme_free", "sme_pro"]);
 });
 
 test("a student can upgrade to Student Pro and cancel again", async () => {

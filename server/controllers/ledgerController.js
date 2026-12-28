@@ -1,4 +1,3 @@
-const crypto = require("node:crypto");
 const mongoose = require("mongoose");
 const Application = require("../models/Application");
 const Gig = require("../models/Gig");
@@ -9,6 +8,7 @@ const User = require("../models/User");
 const asyncHandler = require("../utils/asyncHandler");
 const HttpError = require("../utils/httpError");
 const { ensureMilestonePayment } = require("../services/paymentService");
+const { completePayment, releasePaymentAutomatically, confirmGatewayPayment } = require("../services/paymentReleaseService");
 const { getCompletedMonthlyPeriods } = require("../utils/monthlyPaymentSchedule");
 
 const rejectLegacyPaymentRelease = asyncHandler(async (req, res) => {
@@ -159,6 +159,13 @@ const confirmPaymentReceived = asyncHandler(async (req, res) => {
   res.json({ payment: updatedPayment });
 });
 
+// MODULE 3 / FEATURE 5: one implementation for "this payment is complete" — it writes the
+// receipt, deducts the platform commission and credits the student's wallet.
+const finishPayment = async (payment, { reference, provider } = {}) => completePayment(payment, {
+  reference: reference || payment.paymentReference,
+  provider: provider || payment.gatewayProvider,
+});
+
 const finalizePayment = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) throw new HttpError(400, "Invalid payment id.");
@@ -168,56 +175,59 @@ const finalizePayment = asyncHandler(async (req, res) => {
     throw new HttpError(409, "The student must confirm receipt before you finalize this payment.");
   }
 
-  let entry = await LedgerEntry.findOne({ paymentId: payment._id });
-  if (!entry) {
-    const [gig, employer, student] = await Promise.all([
-      Gig.findById(payment.gigId).select("title currency"),
-      User.findById(payment.employerId).select("name profile"),
-      User.findById(payment.studentId).select("name profile"),
-    ]);
-    if (!gig || !employer || !student) throw new HttpError(404, "Payment parties or gig could not be found.");
-    const workLabel = payment.type === "milestone" && payment.milestoneId
-      ? (await Milestone.findById(payment.milestoneId).select("title"))?.title
-      : `${new Date(payment.periodStart).toLocaleDateString()} – ${new Date(payment.periodEnd).toLocaleDateString()}`;
-    if (!workLabel) throw new HttpError(404, "The assignment linked to this payment could not be found.");
-    const receiptNumber = `GC-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomBytes(8).toString("hex").toUpperCase()}`;
-    try {
-      entry = await LedgerEntry.create({
-        receiptNumber,
-        paymentId: payment._id,
-        milestoneId: payment.milestoneId || undefined,
-        applicationId: payment.applicationId,
-        gigId: payment.gigId,
-        employerId: employer._id,
-        studentId: student._id,
-        amount: payment.amount,
-        currency: payment.currency || gig.currency || "BDT",
-        paymentReference: payment.paymentReference,
-        description: `${gig.title} — ${workLabel}`.slice(0, 240),
-        releasedAt: new Date(),
-        receiptSnapshot: {
-          sellerName: student.name,
-          sellerAddress: student.profile?.location || "",
-          sellerTaxId: student.profile?.taxId || "",
-          buyerName: employer.profile?.companyName || employer.name,
-          buyerAddress: employer.profile?.businessAddress || "",
-          buyerTaxId: employer.profile?.taxId || "",
-          studentName: student.name,
-        },
-      });
-    } catch (error) {
-      if (error.code !== 11000) throw error;
-      entry = await LedgerEntry.findOne({ paymentId: payment._id });
-      if (!entry) throw new HttpError(409, "This payment reference is already recorded.");
-    }
+  const result = await finishPayment(payment);
+
+  res.json({ payment: result.payment, entry: result.entry, wallet: result.wallet });
+});
+
+// Employer retry: release a pending/failed milestone payment through the gateway again.
+const releasePayment = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw new HttpError(400, "Invalid payment id.");
+
+  const payment = await Payment.findOne({ _id: id, employerId: req.user.userId });
+  if (!payment) throw new HttpError(404, "Payment not found.");
+  if (payment.status === "Paid") throw new HttpError(409, "This payment was already released.");
+  if (["Sent", "Student Confirmed"].includes(payment.status)) {
+    throw new HttpError(409, "This payment is already being settled manually.");
   }
 
-  if (payment.status !== "Paid") {
-    payment.status = "Paid";
-    payment.paidAt = new Date();
+  const result = await releasePaymentAutomatically(payment);
+
+  res.json({
+    payment: result.payment,
+    requiresConfirmation: Boolean(result.requiresConfirmation),
+    checkoutUrl: result.checkoutUrl || "",
+    walletCredit: result.credited ? {
+      gross: result.breakdown.gross,
+      commission: result.breakdown.commission,
+      net: result.breakdown.net,
+      availableBalance: result.wallet?.availableBalance,
+    } : null,
+  });
+});
+
+// Gateway callback / webhook. Providers call this after the payer finishes checkout.
+// The reference is always re-verified with the provider before any money moves.
+const gatewayCallback = asyncHandler(async (req, res) => {
+  const paymentId = req.body?.paymentId || req.query?.paymentId;
+  const provider = req.body?.provider || req.query?.provider;
+  const outcome = req.body?.result || req.query?.result;
+
+  if (!mongoose.isValidObjectId(paymentId)) throw new HttpError(400, "Invalid payment id.");
+  const payment = await Payment.findById(paymentId);
+  if (!payment) throw new HttpError(404, "Payment not found.");
+
+  if (outcome === "cancelled" || outcome === "failed") {
+    payment.gatewayStatus = "failed";
+    payment.status = "Failed";
     await payment.save();
+    return res.json({ payment, cancelled: true });
   }
-  res.json({ payment, entry });
+
+  const reference = req.body?.gatewayReference || req.body?.val_id || req.body?.session_id || req.body?.paymentID || req.query?.gatewayReference;
+  const result = await confirmGatewayPayment(payment, { reference, provider });
+  res.json({ payment: result.payment, entry: result.entry, wallet: result.wallet });
 });
 
 const getMyLedger = asyncHandler(async (req, res) => {
@@ -245,6 +255,8 @@ module.exports = {
   markPaymentSent,
   confirmPaymentReceived,
   finalizePayment,
+  releasePayment,
+  gatewayCallback,
   getMyLedger,
   getEmployerReceipts,
 };

@@ -29,6 +29,37 @@ const formatDateTime = (date) => new Date(date).toLocaleString(undefined, {
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Something went wrong. Please try again.";
 
+const money = (amount, currency = "BDT") => `${currency} ${Number(amount || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
+
+// MODULE 3 / FEATURE 5: turns the approval response into one line the reviewer can read.
+function describeRelease(data) {
+  if (data.paymentReleaseError) {
+    return { tone: "warn", text: `Milestone approved, but the automatic payment could not be released: ${data.paymentReleaseError}` };
+  }
+  if (!data.payment) return null;
+
+  const currency = data.payment.currency || "BDT";
+
+  if (data.walletCredit?.credited) {
+    const { gross, commission, net } = data.walletCredit;
+    return {
+      tone: "success",
+      text: `Approved. ${money(gross, currency)} released automatically — ${money(commission, currency)} platform commission, ${money(net, currency)} credited to the student's wallet.`,
+    };
+  }
+  if (data.payment.status === "Paid") {
+    return { tone: "success", text: `Approved. ${money(data.payment.amount, currency)} was already released for this stage.` };
+  }
+  if (data.payment.status === "Processing") {
+    return {
+      tone: "warn",
+      text: `Approved. The gateway is confirming ${money(data.payment.amount, currency)}; the wallet is credited once it succeeds.`,
+    };
+  }
+
+  return { tone: "warn", text: `Approved. Payment is ${data.payment.status.toLowerCase()} and needs attention on the payments page.` };
+}
+
 export function Milestones({ user }) {
   const location = useLocation();
   const selectedApplicationId = location.state?.applicationId || "";
@@ -36,6 +67,8 @@ export function Milestones({ user }) {
   const [milestones, setMilestones] = useState([]);
   const [payments, setPayments] = useState([]);
   const [paidMilestoneIds, setPaidMilestoneIds] = useState([]);
+  // MODULE 3 / FEATURE 5: result of the automatic release that runs on approval.
+  const [releaseNotice, setReleaseNotice] = useState(null);
   const [hiredApplications, setHiredApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -201,6 +234,9 @@ export function Milestones({ user }) {
       if (reviewData.status === "Approved") {
         const { data: paymentData } = await api.get("/ledger/employer/payments");
         setPayments(paymentData.payments);
+
+        // MODULE 3 / FEATURE 5: the stage payment is released automatically on approval.
+        setReleaseNotice(describeRelease(data));
       }
       setSelectedMilestone(null);
       setReviewData({ status: "", employerFeedback: "" });
@@ -263,6 +299,16 @@ export function Milestones({ user }) {
         <div className="milestone-alert" role="alert">
           <span>{error}</span>
           <button type="button" onClick={() => loadMilestones(true)}>Try again</button>
+        </div>
+      )}
+
+      {/* MODULE 3 / FEATURE 5: what the automatic release did with this approval. */}
+      {releaseNotice && (
+        <div className={`milestone-release-notice is-${releaseNotice.tone}`} role="status">
+          <span>{releaseNotice.text}</span>
+          <button type="button" onClick={() => setReleaseNotice(null)} aria-label="Dismiss">
+            <X size={14} />
+          </button>
         </div>
       )}
 
@@ -400,7 +446,18 @@ export function Milestones({ user }) {
         </div>
       ) : (
         <div className="milestone-list">
-          {milestones.map((milestone) => (
+          {milestones.map((milestone) => {
+            // MODULE 3 / FEATURE 5: a stage can be paid from the contract schedule even when
+            // the milestone itself carries no amount, so look the payment up first.
+            const milestonePayment = payments.find((item) =>
+              item.type === "milestone" &&
+              String(item.milestoneId?._id || item.milestoneId) === milestone._id
+            );
+            const payableAmount = milestone.paymentAmount > 0
+              ? milestone.paymentAmount
+              : milestonePayment?.amount || 0;
+
+            return (
             <article className="milestone-card" key={milestone._id}>
               <div className="milestone-card-header">
                 <div>
@@ -440,21 +497,31 @@ export function Milestones({ user }) {
                   ))}
                 </section>
               )}
-              {milestone.paymentAmount > 0 && (
+              {payableAmount > 0 && (
                 <div className="milestone-payment-summary">
                   <span>Stage payment</span>
-                  <strong>{milestone.gigId?.currency || "BDT"} {Number(milestone.paymentAmount).toLocaleString()}</strong>
+                  <strong>{milestone.gigId?.currency || "BDT"} {Number(payableAmount).toLocaleString()}</strong>
                   {(() => {
-                    const payment = payments.find((item) =>
-                      item.type === "milestone" &&
-                      String(item.milestoneId?._id || item.milestoneId) === milestone._id
-                    );
+                    const payment = milestonePayment;
                     const paymentStatus = payment?.status ||
                       (paidMilestoneIds.includes(milestone._id) ? "Paid" :
                         (milestone.status === "Approved" ? "Payment pending" : "Due after approval"));
-                    return <span className={`milestone-payment-status${paymentStatus === "Paid" ? " is-paid" : ""}`}>
-                      {paymentStatus}
-                    </span>;
+                    return (
+                      <>
+                        <span className={`milestone-payment-status${paymentStatus === "Paid" ? " is-paid" : ""}`}>
+                          {paymentStatus}
+                        </span>
+                        {/* MODULE 3 / FEATURE 5: what actually reached the student's wallet. */}
+                        {payment?.status === "Paid" && typeof payment.netAmount === "number" && (
+                          <small className="milestone-wallet-credit">
+                            {money(payment.netAmount, payment.currency)} to wallet
+                            {typeof payment.commissionAmount === "number" && payment.commissionAmount > 0
+                              ? ` · ${money(payment.commissionAmount, payment.currency)} commission`
+                              : ""}
+                          </small>
+                        )}
+                      </>
+                    );
                   })()}
                 </div>
               )}
@@ -575,7 +642,8 @@ export function Milestones({ user }) {
                 </div>
               )}
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 

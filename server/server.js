@@ -59,6 +59,8 @@ app.use("/api/applications", applicationRoutes);
 app.use("/api/milestones", milestoneRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/ledger", ledgerRoutes);
+// MODULE 3 / FEATURE 5: milestone payment release and the student's withdrawable wallet.
+app.use("/api/wallet", require("./routes/walletRoutes"));
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/certificates", require("./routes/certificateRoutes"));

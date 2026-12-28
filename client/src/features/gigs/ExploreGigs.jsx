@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   BadgeCheck,
+  Check,
   ChevronLeft,
   ChevronRight,
   Filter,
+  Lock,
   MapPin,
   RotateCcw,
   Search,
   SlidersHorizontal,
   Sparkles,
+  X,
 } from "lucide-react";
 import api from "../../services/api";
 import {
@@ -84,6 +87,10 @@ export default function ExploreGigs() {
   const [notice, setNotice] = useState("");
   const [busyId, setBusyId] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Freemium / M2.2 (student side): Pre-Apply Match Check — Student Pro only.
+  const [preview, setPreview] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState("");
+  const [previewError, setPreviewError] = useState(null);
 
   // The search box is local while typing and only reaches the URL after a pause.
   const urlKeywords = searchParams.get("keywords") || "";
@@ -203,6 +210,26 @@ export default function ExploreGigs() {
 
     return () => controller.abort();
   }, [requestedPage, limit, showBySkills, includeApplied, value]);
+
+  // Pre-Apply Match Check: what this gig needs and which skills are missing (Student Pro).
+  async function checkMatch(gig) {
+    setPreviewLoading(gig._id);
+    setPreviewError(null);
+    setPreview(null);
+
+    try {
+      const { data } = await api.get(`/applications/preview/${gig._id}`);
+      setPreview({ ...data, gigTitle: gig.title });
+    } catch (requestError) {
+      const status = requestError.response?.status;
+      setPreviewError({
+        locked: status === 402,
+        message: requestError.response?.data?.message || "The match check could not be loaded.",
+      });
+    } finally {
+      setPreviewLoading("");
+    }
+  }
 
   // Submit an application and mark the card as applied.
   async function apply(gigId) {
@@ -495,6 +522,47 @@ export default function ExploreGigs() {
             Showing {firstShown}–{lastShown} of {meta.totalResults}
           </div>
 
+          {/* Freemium / M2.2: Pre-Apply Match Check result (Student Pro). */}
+          {(preview || previewError) && (
+            <div className={`gigs-precheck-panel${previewError?.locked ? " is-locked" : ""}`} role="status">
+              <div className="gigs-precheck-head">
+                <strong>
+                  {previewError?.locked ? <><Lock size={14} /> Match check is Student Pro</> : <><Sparkles size={14} /> Match check: {preview?.gigTitle}</>}
+                </strong>
+                <button type="button" onClick={() => { setPreview(null); setPreviewError(null); }} aria-label="Close">
+                  <X size={14} />
+                </button>
+              </div>
+
+              {previewError ? (
+                <p className="gigs-precheck-text">
+                  {previewError.message}
+                  {previewError.locked && <> <Link to="/upgrade">Upgrade to Student Pro</Link></>}
+                </p>
+              ) : (
+                <>
+                  <p className="gigs-precheck-text">{preview.readiness}</p>
+                  <div className="gigs-precheck-skills">
+                    {preview.matchedSkills?.length > 0 && (
+                      <span className="is-have"><Check size={12} /> You have: {preview.matchedSkills.join(", ")}</span>
+                    )}
+                    {preview.missingSkills?.length > 0 && (
+                      <span className="is-missing">Missing: {preview.missingSkills.join(", ")}</span>
+                    )}
+                    {preview.requiredSkills?.length === 0 && (
+                      <span className="is-have">This gig lists no required skills.</span>
+                    )}
+                  </div>
+                  {!preview.hasCv && (
+                    <p className="gigs-precheck-text">
+                      You have no CV yet — <Link to="/cv-builder">build one</Link> so employers see your skills.
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
           <div className="explore-gig-list">
             {gigs.map((gig) => {
               const applied = appliedIds.has(gig._id);
@@ -535,14 +603,27 @@ export default function ExploreGigs() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className="application-primary-link"
-                    disabled={applied || busyId === gig._id}
-                    onClick={() => apply(gig._id)}
-                  >
-                    {applied ? "Applied" : busyId === gig._id ? "Applying…" : "Apply now"}
-                  </button>
+                  <div className="gigs-card-actions">
+                    <button
+                      type="button"
+                      className="gigs-precheck"
+                      onClick={() => checkMatch(gig)}
+                      disabled={previewLoading === gig._id}
+                    >
+                      {previewLoading === gig._id
+                        ? "Checking…"
+                        : <><Sparkles size={13} /> Pre-apply match check</>}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="application-primary-link"
+                      disabled={applied || busyId === gig._id}
+                      onClick={() => apply(gig._id)}
+                    >
+                      {applied ? "Applied" : busyId === gig._id ? "Applying…" : "Apply now"}
+                    </button>
+                  </div>
                 </article>
               );
             })}

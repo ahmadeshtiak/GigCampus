@@ -7,6 +7,10 @@ const Application = require("../models/Application");
 const Gig = require("../models/Gig");
 const { ensureMilestonePayment } = require("../services/paymentService");
 const { createInvoiceForMilestone } = require("../services/invoiceService");
+// MODULE 3 / FEATURE 5: the approved stage amount comes from the contract schedule and
+// is released automatically through the payment gateway into the student's wallet.
+const { resolveMilestoneAmount } = require("../services/milestoneSchedule");
+const { releasePaymentAutomatically } = require("../services/paymentReleaseService");
 const asyncHandler = require("../utils/asyncHandler");
 const HttpError = require("../utils/httpError");
 const milestoneUploadDir = path.resolve(__dirname, "../uploads/milestones");
@@ -286,20 +290,62 @@ const updateMilestoneStatus = asyncHandler(async (req, res) => {
     { new: true, runValidators: true }
   );
   if (!updatedMilestone) throw new HttpError(409, "This assignment was already reviewed.");
+
+  // MODULE 3 / FEATURE 5: approving a submitted stage releases its payment automatically.
+  let release = null;
+  let releaseError = "";
+
   if (status === "Approved") {
-    await ensureMilestonePayment(updatedMilestone);
-    // Automatically create invoice upon milestone approval
     try {
-      await createInvoiceForMilestone(updatedMilestone);
-    } catch (invoiceError) {
-      console.error("Failed to create invoice:", invoiceError);
-      // Don't fail the milestone approval if invoice creation fails
+      // 1. The amount comes from the finalized contract's payment schedule when there is one.
+      const resolved = await resolveMilestoneAmount(updatedMilestone);
+
+      // Record the contract amount on the stage so every page shows what was paid.
+      if ((!updatedMilestone.paymentAmount || updatedMilestone.paymentAmount <= 0) && resolved.amount > 0) {
+        updatedMilestone.paymentAmount = resolved.amount;
+        await updatedMilestone.save();
+      }
+
+      const payment = await ensureMilestonePayment(updatedMilestone, {
+        amount: resolved.amount,
+        amountSource: resolved.source,
+        contractId: resolved.contract?._id,
+      });
+
+      // 2. Gateway -> commission -> student's wallet.
+      if (payment) {
+        release = await releasePaymentAutomatically(payment);
+      }
+
+      // 3. Invoice for the same stage (existing behaviour), for the amount actually released.
+      try {
+        await createInvoiceForMilestone(updatedMilestone, { grossAmount: release?.payment?.amount });
+      } catch (invoiceError) {
+        console.error("Failed to create invoice:", invoiceError);
+        // Don't fail the milestone approval if invoice creation fails
+      }
+    } catch (paymentError) {
+      // The milestone approval itself must not be lost because a gateway call failed;
+      // the payment stays payable and can be retried from the payments page.
+      console.error("Automatic payment release failed:", paymentError.message);
+      releaseError = paymentError.message;
     }
   }
 
   await updatedMilestone.populate("studentId", "name email");
 
-  res.json({ milestone: updatedMilestone });
+  res.json({
+    milestone: updatedMilestone,
+    payment: release?.payment || null,
+    walletCredit: release?.credited ? {
+      net: release.breakdown.net,
+      commission: release.breakdown.commission,
+      gross: release.breakdown.gross,
+      availableBalance: release.wallet?.availableBalance,
+      credited: release.credited,
+    } : null,
+    paymentReleaseError: releaseError || undefined,
+  });
 });
 
 module.exports = {

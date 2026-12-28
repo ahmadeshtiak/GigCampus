@@ -1,5 +1,5 @@
 import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
-import { Award, CreditCard, LayoutDashboard, ListChecks, Plus, Receipt, Star, Users, UserRound } from "lucide-react";
+import { Award, BadgeCheck, CreditCard, LayoutDashboard, ListChecks, Plus, Receipt, Star, Users, UserRound } from "lucide-react";
 import PostJobFlow from "./PostJobFlow";
 import MyJobPostings from "./MyJobPostings";
 // MODULE 2 / FEATURE 3: Drag-and-drop hiring pipeline replaces the old applications table.
@@ -10,6 +10,8 @@ import Ledger from "../ledger/Ledger";
 import PendingPayments from "../ledger/PendingPayments";
 import { Milestones } from "../milestones/Milestones";
 import Certificates from "../certificates/Certificates"; // [23201097]
+// Freemium: SME Pro plan page for employers (shared component, role-aware).
+import Subscription from "../billing/Subscription";
 
 // MODULE 3 / FEATURE 3: Import employer contract workspace [23101024]
 import Contracts from "../contracts/Contracts";
@@ -34,6 +36,8 @@ const NAV = [
   { to: "/employer/payments", label: "Pending payments", icon: CreditCard },
   { to: "/employer/ledger", label: "Payment receipts", icon: Receipt },
   { to: "/employer/trust", label: "Trust & reviews", icon: Star },
+  // Freemium: SME Pro upgrade / billing for employers.
+  { to: "/employer/upgrade", label: "SME Pro", icon: BadgeCheck },
   { to: "/employer/profile", label: "Profile", icon: UserRound },
   { to: "/employer/leaderboard", label: "University rankings", icon: Award },
 ];
@@ -137,6 +141,7 @@ export default function EmployerApp({ user, onLogout, onProfileUpdated }) {
         <Route path="payments" element={<PendingPayments />} />
         <Route path="certificates" element={<Certificates user={user} />} />
         <Route path="company" element={<Navigate to="/employer/profile" replace />} />
+        <Route path="upgrade" element={<Subscription user={user} onUserUpdated={onProfileUpdated} />} />
         <Route path="profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
         <Route path="ledger" element={<Ledger user={user} />} />
         {/* MODULE 3 / FEATURE 6: rate students after a project concludes; see the company Trust Score. */}

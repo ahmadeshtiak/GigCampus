@@ -8,16 +8,18 @@ const LedgerEntry = require("../models/LedgerEntry");
 // Platform commission rate (10% by default, can be configured)
 const PLATFORM_COMMISSION_RATE = 0.10;
 
-// Generate unique invoice number
-function generateInvoiceNumber() {
+// Generate unique invoice number.
+// NOTE: countDocuments() must be awaited — without it the number became
+// "INV-2026-Invoice.countDocuments(...)1" and every later invoice hit a duplicate key.
+async function generateInvoiceNumber() {
   const year = new Date().getFullYear();
-  const count = Invoice.countDocuments({ invoiceNumber: new RegExp(`^INV-${year}-`) });
+  const count = await Invoice.countDocuments({ invoiceNumber: new RegExp(`^INV-${year}-`) });
   const sequence = (count + 1).toString().padStart(4, "0");
   return `INV-${year}-${sequence}`;
 }
 
 // Create invoice for a milestone payment
-async function createInvoiceForMilestone(milestone) {
+async function createInvoiceForMilestone(milestone, { grossAmount: releasedGross } = {}) {
   const gig = await Gig.findById(milestone.gigId).select("title currency");
   const employer = await User.findById(milestone.employerId).select("name profile");
   const student = await User.findById(milestone.studentId).select("name profile");
@@ -26,12 +28,17 @@ async function createInvoiceForMilestone(milestone) {
     throw new Error("Failed to fetch invoice details");
   }
 
-  const grossAmount = milestone.paymentAmount;
+  // One invoice per milestone stage: a retried release must not invoice twice.
+  const existing = await Invoice.findOne({ milestoneId: milestone._id });
+  if (existing) return existing;
+
+  // The paid amount is whatever the release decided (contract schedule or milestone amount).
+  const grossAmount = Number(releasedGross || milestone.paymentAmount);
   const platformCommission = Math.round(grossAmount * PLATFORM_COMMISSION_RATE);
   const taxAmount = 0; // Default to 0 unless configured
   const netAmount = grossAmount - platformCommission - taxAmount;
 
-  const invoiceNumber = generateInvoiceNumber();
+  const invoiceNumber = await generateInvoiceNumber();
 
   const invoice = await Invoice.create({
     invoiceNumber,

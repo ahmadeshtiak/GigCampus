@@ -1,0 +1,377 @@
+/* MODULE 3 / FEATURE 5: student wallet — balance, withdrawals and activity. */
+
+.wallet-page { display: grid; gap: 14px; align-content: start; }
+
+.wallet-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+.wallet-ledger-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 13px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.wallet-ledger-link:hover { border-color: #c9cbe8; }
+
+.wallet-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #f1caca;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: #a63e3e;
+  background: #fff5f4;
+  font-size: 12px;
+}
+
+.wallet-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c8e7d5;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: #1c7a4d;
+  background: #f1fbf5;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* Balance card */
+.wallet-balance-card {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.2fr);
+  gap: 20px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  background: linear-gradient(135deg, #f6f5ff 0%, #ffffff 55%);
+}
+
+.wallet-balance-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wallet-balance-value {
+  display: block;
+  margin: 6px 0 4px;
+  color: var(--ink);
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.wallet-balance-held { color: var(--muted); font-size: 11.5px; }
+
+.wallet-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.wallet-stat-grid dt {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.wallet-stat-grid dd {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+/* Panels */
+.wallet-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.wallet-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  background: #fff;
+}
+
+.wallet-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.wallet-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.wallet-payout-target {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  border: 1px dashed #d9dbe8;
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.wallet-warning {
+  margin: 0 0 12px;
+  border: 1px solid #f3ddc0;
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: #8a5a1c;
+  background: #fffaf1;
+  font-size: 11.5px;
+}
+
+.wallet-warning a { color: #8a5a1c; font-weight: 750; }
+
+.wallet-withdraw-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wallet-withdraw-form label {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 160px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.wallet-withdraw-form input {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 11px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.wallet-withdraw-form input:focus {
+  outline: none;
+  border-color: #b9b3f5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.wallet-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 16px;
+  color: #fff;
+  background: var(--primary);
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.wallet-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.wallet-primary:disabled { background: #c3c6d4; cursor: not-allowed; }
+
+.wallet-spin { animation: wallet-spin 1s linear infinite; }
+
+@keyframes wallet-spin {
+  to { transform: rotate(360deg); }
+}
+
+.wallet-commission-note {
+  display: grid;
+  gap: 3px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.wallet-commission-note strong { color: var(--ink); font-size: 12px; }
+
+.wallet-gateway-tag {
+  justify-self: start;
+  margin-top: 4px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--primary-dark);
+  background: #efefff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+/* Withdrawal list */
+.wallet-withdrawal-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallet-withdrawal-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.wallet-withdrawal-list strong { display: block; color: var(--ink); font-size: 13px; }
+.wallet-withdrawal-list span { color: var(--muted); font-size: 11px; }
+.wallet-withdrawal-note { display: block; color: #a2624a; }
+
+.wallet-status {
+  flex: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: #f1f2f7;
+  color: #4b5563;
+}
+
+.wallet-status.is-paid { color: #1c7a4d; background: #e8f7ef; }
+.wallet-status.is-rejected { color: #a63e3e; background: #fff1f0; }
+.wallet-status.is-processing { color: #8a5a1c; background: #fff7e8; }
+
+/* Activity table */
+.wallet-transactions { overflow: hidden; }
+
+.wallet-table-scroll { overflow-x: auto; }
+
+.wallet-transactions table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.wallet-transactions th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wallet-transactions td {
+  padding: 10px;
+  border-bottom: 1px solid #f2f3f8;
+  color: var(--ink);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.wallet-transactions tbody tr:last-child td { border-bottom: 0; }
+
+.wallet-row-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: normal;
+}
+
+.wallet-negative { color: #a63e3e; }
+.wallet-positive { color: #1c7a4d; font-weight: 750; }
+
+.wallet-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.wallet-pager button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 11px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wallet-pager button:disabled { color: #b3b8c6; background: #f7f8fb; cursor: not-allowed; }
+
+.wallet-empty {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 44px 20px;
+  color: var(--muted);
+  background: #fff;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .wallet-balance-card { grid-template-columns: 1fr; }
+  .wallet-balance-value { font-size: 27px; }
+}
+
+@media (max-width: 620px) {
+  .wallet-withdraw-form { flex-direction: column; align-items: stretch; }
+  .wallet-primary { width: 100%; }
+}

@@ -9,6 +9,10 @@ const { createGigSchema, updateGigSchema, statusSchema, enhanceSchema } = requir
 const { normalizeCompensation, assertPublishable } = require("../utils/gigRules");
 const { enhanceDescription: runEnhancer } = require("../services/aiEnhancer");
 const { triggerPostPublication } = require("../services/postPublication");
+// Freemium / M1.3: free employers may publish 2 gigs per month; the AI JD Enhancer is SME Pro.
+const User = require("../models/User");
+const { planState } = require("../utils/subscription");
+const { gigQuotaState, quotaError } = require("../utils/gigQuota");
 
 // The JWT payload (see authController) is { userId, role }.
 const employerIdOf = (req) => req.user.userId;
@@ -21,7 +25,7 @@ const findOwnGig = async (req) => {
   return gig;
 };
 
-// POST /api/gigs/enhance-description
+// POST /api/gigs/enhance-description  — SME Pro only.
 // Returns improved description text ONLY. Nothing is saved and no alerts are triggered.
 const enhanceDescription = asyncHandler(async (req, res) => {
   const input = enhanceSchema.parse(req.body);
@@ -39,6 +43,17 @@ const createGig = asyncHandler(async (req, res) => {
 
   if (gig.status === "open") {
     assertPublishable(gig);
+
+    // Freemium / M1.3: free accounts may publish 2 gigs per calendar month.
+    const user = await User.findById(employerIdOf(req)).select("role subscription");
+    const subscription = planState(user);
+    const quota = await gigQuotaState({ userId: employerIdOf(req) }, subscription);
+
+    if (!quota.canPost) {
+      const error = quotaError(quota);
+      throw new HttpError(error.status, error.message, error.fields);
+    }
+
     gig.publishedAt = new Date();
   }
   await gig.save();
@@ -104,6 +119,15 @@ const updateGigStatus = asyncHandler(async (req, res) => {
   if (gig.status === "draft" && next === "open") {
     assertPublishable(gig);
 
+    // Freemium / M1.3: publishing a draft counts against the monthly allowance.
+    const user = await User.findById(employerIdOf(req)).select("role subscription");
+    const quota = await gigQuotaState({ userId: employerIdOf(req) }, planState(user));
+
+    if (!quota.canPost) {
+      const error = quotaError(quota);
+      throw new HttpError(error.status, error.message, error.fields);
+    }
+
     // Atomic guard: if two requests race, only one flips draft -> open and triggers alerts.
     const published = await Gig.findOneAndUpdate(
       { _id: gig._id, employerId: employerIdOf(req), status: "draft" },
@@ -129,4 +153,31 @@ const updateGigStatus = asyncHandler(async (req, res) => {
   res.json({ message: `Gig is now ${next}.`, gig });
 });
 
-module.exports = { enhanceDescription, createGig, getEmployerGigs, updateGig, updateGigStatus };
+// GET /api/gigs/employer/usage - what the current plan still allows (M1.3).
+const getPostingUsage = asyncHandler(async (req, res) => {
+  const user = await User.findById(employerIdOf(req)).select("role subscription");
+  const subscription = planState(user);
+  const quota = await gigQuotaState({ userId: employerIdOf(req) }, subscription);
+
+  res.json({
+    quota,
+    tier: {
+      name: subscription.tierName,
+      active: subscription.active,
+      role: subscription.role,
+    },
+    features: {
+      aiJdEnhancer: subscription.active,
+      unlimitedPosts: subscription.active,
+    },
+  });
+});
+
+module.exports = {
+  enhanceDescription,
+  createGig,
+  getEmployerGigs,
+  getPostingUsage,
+  updateGig,
+  updateGigStatus,
+};

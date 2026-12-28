@@ -4,6 +4,7 @@ const { requireEmployer } = require("../middleware/requireEmployer");
 const { requireStudent } = require("../middleware/requireStudent");
 const { errorHandler } = require("../middleware/errorHandler");
 const {
+  previewGigMatch,
   getStudentApplications,
   createApplication,
   getEmployerApplications,
@@ -21,6 +22,10 @@ router.get("/employer", requireEmployer, getEmployerApplications);
 
 // MODULE 2 / FEATURE 2: Allow employers to recalculate an applicant's ATS match.
 router.post("/:id/recalculate-match", requireEmployer, recalculateApplicationMatch);
+
+// Freemium / M2.2 (student side): pre-apply match check — missing skills before applying.
+// Fixed path, so it stays above the "/:id" routes.
+router.get("/preview/:gigId", requireStudent, previewGigMatch);
 
 // MODULE 2 / FEATURE 1: Student endpoints power application submission and the student board.
 router.get("/", requireStudent, getStudentApplications);
