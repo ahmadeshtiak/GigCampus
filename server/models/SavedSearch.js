@@ -1,3 +1,4 @@
+//saved searches backend files - database - F4-M1
 const mongoose = require("mongoose");
 
 const searchCriteriaSchema = new mongoose.Schema(
@@ -63,10 +64,12 @@ const savedSearchSchema = new mongoose.Schema(
       type: searchCriteriaSchema,
       default: () => ({}),
     },
-
+   
+    // Default email notification preference.
+    // Default email notification on/off.
     emailAlertsEnabled: {
       type: Boolean,
-      default: true,
+      default: true, //Email Notificaion deafutl on/off - true/falsse
     },
 
     isActive: {

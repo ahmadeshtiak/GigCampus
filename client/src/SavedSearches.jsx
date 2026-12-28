@@ -1,3 +1,4 @@
+//front end files saved searches - F4-M1
 import React, { useEffect, useState } from "react";
 import api from "./services/api"; // Imports the existing Axios API configuration which automatically attaches the logged-in user's JWT authentication token to requests [by -23101024]
 
@@ -161,7 +162,8 @@ function SearchTagInput({
     </div>
   );
 }
-
+// Default values of the saved search form.
+//saved searches page deafult values
 const emptyForm = {
   name: "",
   keywords: "",
@@ -171,7 +173,7 @@ const emptyForm = {
   experienceLevels: "",
   minStipend: 0,
   location: "",
-  emailAlertsEnabled: true,
+  emailAlertsEnabled: true, //default email notififcation on/off - ture/false
 };
 
 function SavedSearches() {
