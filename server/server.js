@@ -29,7 +29,15 @@ const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173", // Your local frontend URL (5173 for Vite, 3000 for CRA)
+      process.env.CLIENT_URL,  // Your live Render frontend URL
+    ],
+    credentials: true, // Keep this if you send cookies or auth headers
+  })
+);
 // Scans and certificates [23201097]. Scan routes sit above the 1mb parser because scanner webhooks can be larger.
 app.use("/api/scans", require("./routes/scanRoutes"));
 app.use(express.json({ limit: "1mb" }));
