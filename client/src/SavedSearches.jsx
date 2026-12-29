@@ -1,3 +1,7 @@
+//front end files saved searches - F4-M1
+//clear form - sorting - email notifications
+//sorting button in this file
+//to make fields required/must enter fields inputs
 import React, { useEffect, useState } from "react";
 import api from "./services/api"; // Imports the existing Axios API configuration which automatically attaches the logged-in user's JWT authentication token to requests [by -23101024]
 
@@ -97,7 +101,8 @@ function SearchTagInput({
               }}
             >
               {tag}
-
+              {/* Remove Tag button (X): removes the selected tag. */}
+              {/* × button: removes a tag */}
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
@@ -161,7 +166,8 @@ function SearchTagInput({
     </div>
   );
 }
-
+// Default values of the saved search form.
+//saved searches page deafult values
 const emptyForm = {
   name: "",
   keywords: "",
@@ -169,9 +175,9 @@ const emptyForm = {
   jobTypes: "",
   workModes: "",
   experienceLevels: "",
-  minStipend: 0,
+  minStipend: 0, //Change Default Minimum Stipend
   location: "",
-  emailAlertsEnabled: true,
+  emailAlertsEnabled: true, //default email notififcation on/off - ture/false
 };
 
 function SavedSearches() {
@@ -208,7 +214,7 @@ function SavedSearches() {
   // Handles changes made to the saved search form inputs [by -23101024]
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-
+   // sort serches code - combine them setSearches(prev => [...prev].reverse())
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
@@ -231,10 +237,15 @@ function SavedSearches() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.name.trim()) {
-      setError("Please enter a search name.");
+    //this code makes the field required
+    if (!form.name.trim()) { //change the name to need to be required field name and copy them below after this block of codes 240-244
+      // Search Name validation error message.
+      setError("Please enter a search name."); //Serach name box if name entered is wrong (aka space) //Change success or error msg, this is the display msg text - massage //msg massage inside boxes
       return;
-    }
+      
+    } //required field ends here
+
+
 
     const payload = {
       name: form.name.trim(),
@@ -260,6 +271,7 @@ function SavedSearches() {
         ? await api.put(`/saved-searches/${editingId}`, payload)
         : await api.post("/saved-searches", payload);
 
+      // Save Search and Update Search success messages.
       setMessage(
         editingId
           ? "Saved search updated successfully!"
@@ -437,7 +449,7 @@ function SavedSearches() {
             value={form.name}
             onChange={handleChange}
             placeholder="e.g. React Developer Jobs"
-            required
+            required //this makes the field reuired // past this inside codes to make them required after copying and modifing the required code -240
           />
 
           <label style={styles.label}>Keywords</label>
@@ -517,6 +529,7 @@ function SavedSearches() {
             value={form.location}
             onChange={handleChange}
             placeholder="e.g. Dhaka"
+            //required - if this is enabled then its requried field must
           />
 
           <label
@@ -527,6 +540,7 @@ function SavedSearches() {
               marginBottom: "20px",
             }}
           >
+            {/* Enable email notifications checkbox */}
             <input
               type="checkbox"
               name="emailAlertsEnabled"
@@ -535,7 +549,9 @@ function SavedSearches() {
             />
             Enable email notifications
           </label>
-
+          {/* Save/Update button: submits the saved search form. */}
+          {/* Save Search / Update Search button */}
+          {/* Same button as Save Search */}
           <button
             type="submit"
             disabled={saving}
@@ -552,6 +568,10 @@ function SavedSearches() {
                 : "Save Search"}
           </button>
 
+          {/* Cancel button: resets form */}
+          {/* Cancel button: visible when editing a saved search. */}
+          {/* Cancel/Clear from update button*/}
+          {/*!editingId to clear form*/}
           {editingId && (
             <button
               type="button"
@@ -562,15 +582,23 @@ function SavedSearches() {
                 color: "#334155",
               }}
             >
-              Cancel
+              Cancel {/* display text*/}
             </button>
           )}
+          {/* Cancel/Clear buttoon ends*/}
+          
+           
+
         </form>
       </div>
 
       {/* Displays all saved searches belonging to the currently authenticated student [by -23101024] */}
       <div style={styles.card}>
-        <h2>Your Saved Searches ({searches.length})</h2>
+        <h2>Your Saved Searches ({searches.length})</h2> {/* Your saved seraches text*/}
+        {/* Displays saved searches in their current array order. */}
+        {/* sort button here*/}
+  
+              
 
         {loading ? (
           <p>Loading saved searches...</p>
@@ -623,7 +651,7 @@ function SavedSearches() {
 
               <p>
                 <strong>Minimum stipend:</strong>{" "}
-                {search.criteria?.minStipend || 0}
+                {search.criteria?.minStipend || 0} 
               </p>
 
               <p>
@@ -637,6 +665,8 @@ function SavedSearches() {
               </p>
 
               {/* Allows the user to load an existing saved search into the form for editing [by -23101024] */}
+              {/* edit button */}
+              {/* Edit button: opens editing form */}
               <button
                 onClick={() => handleEdit(search)}
                 style={{
@@ -647,18 +677,26 @@ function SavedSearches() {
               >
                 Edit
               </button>
-
+              {/* Delete button: deletes saved search */}
+              {/* Delete button: removes selected saved search from MongoDB [by -23101024] */}
               {/* Allows the user to delete an existing saved search from MongoDB [by -23101024] */}
+              {/* delete button*/}
+              {/* default button*/}
+              {/* copy sort button from here*/}
+              {/* {/* Delete button: removes the selected saved search from MongoDB [by -23101024] */}
+
               <button
-                onClick={() => handleDelete(search._id)}
+                onClick={() => handleDelete(search._id)} /* code for sort setSearches(prev => [...prev].reverse()) */
                 style={{
                   ...styles.button,
                   background: "#dc2626",
                   color: "white",
                 }}
               >
-                Delete
+                Delete {/* what txt shows on frontend website*/}
               </button>
+              {/* delete button end here*/}
+
             </div>
           ))
         )}
