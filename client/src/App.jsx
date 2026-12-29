@@ -103,6 +103,7 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           <NavLink to="/reviews" className="nav-item"><Sparkles size={18} /> Reviews</NavLink>
 
           {/*adding save search option to the dashboard on the leftside bar [by-23101024] */}
+          {/* Saved Searches sidebar navigation link */}
           <NavLink to="/saved-searches" className="nav-item"> {/*Creates clickable navigation link & Specifies which page to open when clicked [by-23101024]*/}
             <Save size={18} />Saved Searches {/*Saved Searches icon/text size=18 [by-23101024] */}
           </NavLink>

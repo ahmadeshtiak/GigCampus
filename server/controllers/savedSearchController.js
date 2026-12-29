@@ -1,5 +1,7 @@
 //saved serach backend files
 //sorting create with button
+// Saved search backend controller: create, read, update and delete.
+//Api error massages - to check brower F12-Network-Fetch/XHR - Save Sarch
 const SavedSearch = require("../models/SavedSearch");
 const User = require("../models/User");
 
@@ -12,7 +14,7 @@ const createSavedSearch = async (req, res) => {
 
     if (!name || !name.trim()) {
       return res.status(400).json({
-        message: "Search name is required.",
+        message: "Search name is required.", // API response message.
       });
     }
 
@@ -32,7 +34,7 @@ const createSavedSearch = async (req, res) => {
     });
 
     res.status(201).json({
-      message: "Search saved successfully.",
+      message: "Search saved successfully.", // API success response message.
       savedSearch,
     });
   } catch (error) {
@@ -46,7 +48,7 @@ const createSavedSearch = async (req, res) => {
 const getSavedSearches = async (req, res) => {
   try {
     const userId = req.user.userId;
-    // Saved search backend controller: create, read, update, and delete.
+    // Sort saved searches by creation date (newest first).
     const searches = await SavedSearch.find({ userId }) 
       .sort({ createdAt: -1 }); // Sort saved searches by creation date: -1 newest first, 1 oldest first. // Sort by date: -1 newest first, 1 oldest first.
 

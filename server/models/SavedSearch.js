@@ -1,5 +1,6 @@
 //saved searches backend files - database - F4-M1
 //email notifications
+//to make fields required/must enter fields inputs
 const mongoose = require("mongoose");
 
 const searchCriteriaSchema = new mongoose.Schema(
@@ -40,6 +41,7 @@ const searchCriteriaSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "",
+      //required: true, then it becomes a must required field, must enter field
     },
   },
   { _id: false }
@@ -50,7 +52,7 @@ const savedSearchSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: true, //add this to any thing below to make then required fields after editing src - saved serches
       index: true,
     },
 
