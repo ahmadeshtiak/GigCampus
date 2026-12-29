@@ -1,6 +1,8 @@
 //saved searches backend files - database - F4-M1
 //email notifications
 //to make fields required/must enter fields inputs
+//Limit Search Name to 30 characters
+//Add a new field 6 // add new field 6 from -savedsearches
 const mongoose = require("mongoose");
 
 const searchCriteriaSchema = new mongoose.Schema(
@@ -31,11 +33,27 @@ const searchCriteriaSchema = new mongoose.Schema(
       default: [],
     },
 
-    minStipend: {
+    /*
+    experienceyears: {
+      type: [String],
+      default: [],
+    },
+    */
+
+    minStipend: {  //add a new field 6 //add new field 6
       type: Number,
       min: 0,
       default: null,
     },
+
+    //add a new field 6 max stipend //add new field 6
+    /*
+    maxStipend: {  //change min to max variable name change
+      type: Number,
+      min: 0,
+      default: null,
+    },
+    */
 
     location: {
       type: String,
@@ -60,7 +78,7 @@ const savedSearchSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 100,
+      maxlength: 100,  // Maximum search name length
     },
 
     criteria: {

@@ -1,4 +1,5 @@
 
+//add a new field 7/ add new field 7 after src and server
 const SavedSearch = require("../models/SavedSearch");
 const User = require("../models/User");
 const { sendEmail } = require("./emailService");
@@ -61,6 +62,13 @@ const matchesSavedSearch = (gig, criteria) => {
     return false;
   }
 
+  /*
+    if (!matchesArray(criteria.experienceyears, gig.experienceyears)) {
+    return false;
+  }
+  */
+  
+  //add a new field 7 //add new field 7
   // Checks whether the offered stipend meets the student's minimum requirement.
   if (
     criteria.minStipend !== null &&
@@ -69,6 +77,19 @@ const matchesSavedSearch = (gig, criteria) => {
   ) {
     return false;
   }
+
+  //add a new field 7 //add new field 7 - maximum stipend
+  //add a new field 7 maximum stipend 
+  /*
+  if (
+    criteria.maxStipend !== null &&
+    criteria.minStipend !== undefined &&
+    gig.stipend < criteria.minStipend
+  ) {
+    return false;
+  }
+  */
+
 
   // Checks whether the gig location matches the student's preferred location.
   if (

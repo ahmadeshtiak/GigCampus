@@ -2,6 +2,9 @@
 //clear form - sorting - email notifications
 //sorting button in this file
 //to make fields required/must enter fields inputs
+// Limit Search Name to 30 characters* -445/
+// Saved search form and input validation
+//Add a new field + server models ss + server services ssnotications
 import React, { useEffect, useState } from "react";
 import api from "./services/api"; // Imports the existing Axios API configuration which automatically attaches the logged-in user's JWT authentication token to requests [by -23101024]
 
@@ -168,6 +171,7 @@ function SearchTagInput({
 }
 // Default values of the saved search form.
 //saved searches page deafult values
+//add a new field 1 //add field 1
 const emptyForm = {
   name: "",
   keywords: "",
@@ -175,7 +179,9 @@ const emptyForm = {
   jobTypes: "",
   workModes: "",
   experienceLevels: "",
+  //experienceyears: "", //1
   minStipend: 0, //Change Default Minimum Stipend
+  //maxStipend: 0, //add a new field //add new maxium stipend field
   location: "",
   emailAlertsEnabled: true, //default email notififcation on/off - ture/false
 };
@@ -246,7 +252,7 @@ function SavedSearches() {
     } //required field ends here
 
 
-
+    //Add a new field 2 // add new field 2
     const payload = {
       name: form.name.trim(),
       criteria: {
@@ -255,7 +261,9 @@ function SavedSearches() {
         jobTypes: toArray(form.jobTypes),
         workModes: toArray(form.workModes),
         experienceLevels: toArray(form.experienceLevels),
+        //experienceyears: toArray(form.experienceyears),
         minStipend: Number(form.minStipend) || 0,
+        //maxStipend: Number(form.maxStipend) || 0, //add a new field
         location: form.location,
       },
       emailAlertsEnabled: form.emailAlertsEnabled,
@@ -296,6 +304,7 @@ function SavedSearches() {
   const handleEdit = (search) => {
     const criteria = search.criteria || {};
 
+    //Add a new field 3 //add field 3
     setForm({
       name: search.name || "",
       keywords: criteria.keywords || "",
@@ -303,7 +312,9 @@ function SavedSearches() {
       jobTypes: (criteria.jobTypes || []).join(", "),
       workModes: (criteria.workModes || []).join(", "),
       experienceLevels: (criteria.experienceLevels || []).join(", "),
+      //experienceyears: (criteria.experienceyears || []).join(", "),
       minStipend: criteria.minStipend || 0,
+      //maxStipend: criteria.maxStipend || 0, //add a new field
       location: criteria.location || "",
       emailAlertsEnabled: search.emailAlertsEnabled,
     });
@@ -436,22 +447,26 @@ function SavedSearches() {
           {message}
         </div>
       )}
-
+      {/* Add a new field 4 // add new field 4/5*/}
+      {/* Fields / Fields code /*}
       {/* Form used to create a new saved search or edit an existing one [by -23101024] */}
       <div style={styles.card}>
         <h2>{editingId ? "Edit Saved Search" : "Create New Search"}</h2>
 
         <form onSubmit={handleSubmit}>
-          <label style={styles.label}>Search Name *</label>
+          {/* Search Name field */}
+          <label style={styles.label}>Search Name *</label> {/* Search Name box/fill name */}
           <input
             style={styles.input}
             name="name"
             value={form.name}
             onChange={handleChange}
-            placeholder="e.g. React Developer Jobs"
+            placeholder="e.g. React Developer Jobs" //inside the box fill texts
             required //this makes the field reuired // past this inside codes to make them required after copying and modifing the required code -240
+            //maxLength={8} //this input controls character length //also edit src-features-contracts.jsx //also edit server-models-savedsearches
           />
 
+          {/* keybord Name field */}
           <label style={styles.label}>Keywords</label>
           <input
             style={styles.input}
@@ -463,13 +478,13 @@ function SavedSearches() {
 
           {/* Allows students to enter preferred skills as removable tags [by -23101024] */}
           <SearchTagInput
-            field="skills"
-            label="Skills"
+            field="skills" //the box/field name
+            label="Skills" 
             value={form.skills}
             onChange={(value) =>
               handleTagChange("skills", value)
             }
-            placeholder="Type a skill and press Enter"
+            placeholder="Type a skill and press Enter" //the input inside box/field name
             styles={styles}
           />
 
@@ -512,6 +527,23 @@ function SavedSearches() {
             styles={styles}
           />
 
+          {/*
+          <SearchTagInput
+            field="experienceyears"
+            label="Experience Years"
+            value={form.experienceyears}
+            onChange={(value) =>
+              handleTagChange("experienceyears", value)
+            }
+            placeholder="Type or select an experience year and press Enter"
+            suggestions={["0","1","2","3"]}
+            styles={styles}
+          />
+          */}
+
+
+          {/* Add a new field 4 // add new field 4- add new maximum stipend field */}
+          {/* Maximum Stipend field input */}
           <label style={styles.label}>Minimum Stipend</label>
           <input
             style={styles.input}
@@ -522,6 +554,22 @@ function SavedSearches() {
             onChange={handleChange}
           />
 
+          {/* Add a new field 4 // add new field 4- add new maximum stipend field */}
+          {/* Maximum Stipend field display box code*/}
+
+          {/*<label style={styles.label}>Maxmum Stipend</label>*/} {/* Name the added field */}
+          {/*<input
+            style={styles.input}
+            type="number"
+            min="0"
+            name="maxStipend" //change to max
+            value={form.maxStipend} //change to max
+            onChange={handleChange}
+          />
+
+          */}
+
+          {/* Location field input */}
           <label style={styles.label}>Location</label>
           <input
             style={styles.input}
@@ -540,7 +588,7 @@ function SavedSearches() {
               marginBottom: "20px",
             }}
           >
-            {/* Enable email notifications checkbox */}
+            {/* Enable email notifications checkbox field*/}
             <input
               type="checkbox"
               name="emailAlertsEnabled"
@@ -553,7 +601,7 @@ function SavedSearches() {
           {/* Save Search / Update Search button */}
           {/* Same button as Save Search */}
           <button
-            type="submit"
+            type="submit"  //save search button
             disabled={saving}
             style={{
               ...styles.button,
@@ -586,6 +634,7 @@ function SavedSearches() {
             </button>
           )}
           {/* Cancel/Clear buttoon ends*/}
+
           
            
 
@@ -597,8 +646,8 @@ function SavedSearches() {
         <h2>Your Saved Searches ({searches.length})</h2> {/* Your saved seraches text*/}
         {/* Displays saved searches in their current array order. */}
         {/* sort button here*/}
+        
   
-              
 
         {loading ? (
           <p>Loading saved searches...</p>
@@ -617,6 +666,7 @@ function SavedSearches() {
                 marginBottom: "14px",
               }}
             >
+            {/* add a new field 5 codes  // add a new field 5 //add new field 5*/}
               <h3 style={{ marginTop: 0 }}>{search.name}</h3>
 
               <p>
@@ -644,15 +694,33 @@ function SavedSearches() {
                 {(search.criteria?.experienceLevels || []).join(", ") || "Any"}
               </p>
 
+              {/*
+              <p>
+                <strong>Experience Years</strong>{" "}
+                {(search.criteria?.experienceyears || []).join(", ") || "Any"}
+              </p>
+              */}
+              
+
               <p>
                 <strong>Location:</strong>{" "}
                 {search.criteria?.location || "Any location"}
               </p>
 
-              <p>
+              <p> 
                 <strong>Minimum stipend:</strong>{" "}
                 {search.criteria?.minStipend || 0} 
               </p>
+
+              {/* Add maximum stipend field */} 
+              {/* Add a new field 5 // add field 5 /nxt-server-models-savedseraches*/}
+              
+              {/*
+              <p> 
+                <strong>Maxium stipend:</strong>{" "}   */} {/* stipend display */} 
+                {/*  {search.criteria?.maxStipend || "No Limit"}*/}   {/* update mini to max and change 0 to "No limit"*/}
+              {/* </p>
+              */}
 
               <p>
                 <strong>Email alerts:</strong>{" "}
