@@ -1,3 +1,6 @@
+// 23101106-Automated Invoicing — MODULE 3 / FEATURE 7. The MongoDB shape of ONE tax invoice /
+// receipt: invoiceNumber, gross -> commission -> tax -> net, and who was paid for what.
+// Amounts to tweak live: platformCommission and taxAmount.
 const mongoose = require("mongoose");
 
 const invoiceSchema = new mongoose.Schema(
@@ -63,6 +66,7 @@ const invoiceSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    // 23101106-Automated Invoicing: the badge the Invoices page shows (pending / paid / cancelled).
     status: {
       type: String,
       enum: ["pending", "paid", "cancelled"],

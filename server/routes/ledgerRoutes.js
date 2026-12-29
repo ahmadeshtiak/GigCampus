@@ -26,6 +26,7 @@ router.post("/payments/gateway/callback", gatewayCallback);
 router.get("/payments/gateway/callback", gatewayCallback);
 
 router.use(authMiddleware);
+// 23101106-Automated Invoicing: the earnings-ledger / payment-receipt endpoints.
 router.get("/student", requireStudent, getMyLedger);
 router.get("/employer", requireEmployer, getEmployerReceipts);
 router.get("/student/payments", requireStudent, getStudentPayments);

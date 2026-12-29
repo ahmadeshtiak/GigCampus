@@ -1,3 +1,5 @@
+/* 23101106-Automated Invoicing — styling for the Tax Receipts / Earnings Ledger page.
+   `.status-badge.paid` etc. colour the status column; add one rule if you add a new status. */
 .invoices-page {
   max-width: 1200px;
   margin: 0 auto;

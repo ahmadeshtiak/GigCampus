@@ -1,6 +1,9 @@
 
 const mongoose = require("mongoose");
 
+// 23101106-Application Kanban Board — the DATABASE half of the Kanban columns.
+// If a new column name is added in the frontend but NOT here, MongoDB rejects the save with
+// a validation error, because this enum is the only legal value list for `status`.
 // MODULE 2 / FEATURE 1: These statuses are the columns in the student's application Kanban board.
 const APPLICATION_STATUSES = [
   "Applied",
@@ -25,6 +28,8 @@ const applicationSchema = new mongoose.Schema(
       required: true,
     },
 
+    // 23101106-Application Kanban Board: this single field decides which Kanban column a card
+    // appears in. The employer changes it, the student board only reads it.
     // MODULE 2 / FEATURE 1: This value decides which Kanban column contains the application.
     status: {
       type: String,

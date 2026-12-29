@@ -1,3 +1,8 @@
+// 23101106-CV Builder — MODULE 1 / FEATURE 1. Every request about the CV lands here.
+//   getCV       -> student opens the CV Builder and the form is filled
+//   saveCV      -> student presses Save (this writes the MongoDB document)
+//   checkGrammar-> "Check with AI", the external LanguageTool grammar & spelling check
+//   generateSummary / refineCvText -> the paid AI writing helpers that sit next to it
 const mongoose = require("mongoose");
 const CV = require("../models/CV");
 const asyncHandler = require("../utils/asyncHandler");
@@ -40,6 +45,8 @@ const getPublicCV = asyncHandler(async (req, res) => {
   res.json(cv);
 });
 
+// 23101106-CV Builder — SAVE. Validates ownership, the photo, and the template, then upserts
+// ONE CV document per user (findOneAndUpdate with upsert:true keeps it a single record).
 // The free tier can save the CV freely; only a premium template needs Student Pro.
 const saveCV = asyncHandler(async (req, res) => {
   const { userId, personalInfo, education, skills, projects, customSections, template, summaryMeta } = req.body;
@@ -113,6 +120,9 @@ const getTemplates = asyncHandler(async (req, res) => {
 
 // ---------------------------------------------------------------- Student Pro tier
 
+// 23101106-CV Builder — "Check with AI" endpoint (POST /api/cv/grammar-check).
+// It hands the student's text to grammarToneService which calls the EXTERNAL LanguageTool API.
+// Nothing is saved here: the response only suggests, the student still has to press Accept.
 // POST /api/cv/grammar-check - LanguageTool grammar check + automatic tone rewrite.
 const checkGrammar = asyncHandler(async (req, res) => {
   const { text, language } = req.body || {};

@@ -1,3 +1,4 @@
+/* 23101106-Automated Invoicing — styling for the Earnings Ledger page and its receipt dialog. */
 .ledger-page { max-width: 1200px; }
 .ledger-intro { margin: -4px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .ledger-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }

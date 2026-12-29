@@ -46,10 +46,12 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: "MongoDB" });
 });
 
+// 23101106-CV Builder: /api/cv/* -> routes/cvRoutes.js
 app.use("/api/cv", cvRoutes);
 app.use("/api/subscription", subscriptionRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/project-reviews", projectReviewRoutes);
+// 23101106-Automated Invoicing: /api/invoices/* -> routes/invoiceRoutes.js
 app.use("/api/invoices", invoiceRoutes);
 app.use("/api/public", publicRoutes);
 
@@ -62,13 +64,16 @@ app.use("/api/auth", authRoutes); //connect imported authentication endpoints to
 
 app.use("/api/gigs", gigRoutes);  // Connects gig posting and searching endpoints to the server. [by -23101024]
 app.use("/api/github", githubRoutes);
+// 23101106-Application Kanban Board: /api/applications/* -> routes/applicationRoutes.js
 // MODULE 2 / FEATURE 1: Mount application tracking and employer status update endpoints.
 app.use("/api/applications", applicationRoutes);
 app.use("/api/milestones", milestoneRoutes);
 app.use("/api/profile", profileRoutes);
+// 23101106-Automated Invoicing: the earnings-ledger / receipt endpoints behind /api/ledger/*
 app.use("/api/ledger", ledgerRoutes);
 // MODULE 3 / FEATURE 5: milestone payment release and the student's withdrawable wallet.
 app.use("/api/wallet", require("./routes/walletRoutes"));
+// 23101106-University Leaderboard: /api/leaderboard/* is public (no login needed)
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/certificates", require("./routes/certificateRoutes"));

@@ -133,6 +133,8 @@ export default function EmployerApp({ user, onLogout, onProfileUpdated }) {
         <Route path="dashboard" element={<EmployerDashboard user={user} />} />
         <Route path="jobs" element={<MyJobPostings />} />
         <Route path="jobs/new" element={<PostJobFlow />} />
+        {/* 23101106-Application Kanban Board: employer side — the status chosen here is what
+            moves the student's card into another Kanban column. */}
         {/* MODULE 2 / FEATURE 1: Employers review applications and set the status shown to students. */}
         <Route path="applications" element={<EmployerApplications />} />
         <Route path="milestones" element={<Milestones user={user} />} />

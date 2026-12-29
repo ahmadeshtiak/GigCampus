@@ -1,3 +1,7 @@
+// 23101106-Automated Invoicing — the Invoices page. ONE component serves both roles:
+//   employer -> the "Tax Receipts" table (B2B records for the SME's accountant)
+//   student  -> the "Earnings Ledger" table + the four summary cards
+// The isEmployer flag below decides which endpoint is called and which columns are shown.
 import { useEffect, useState } from "react";
 import { Download, FileText, Receipt } from "lucide-react";
 import api from "../../services/api";
@@ -23,6 +27,7 @@ export default function Invoices({ user }) {
     loadInvoices();
   }, [user]);
 
+  // 23101106-Automated Invoicing: loads the table. The endpoint differs per role.
   const loadInvoices = async () => {
     try {
       const endpoint = isEmployer ? "/invoices/employer" : "/invoices/student/ledger";
@@ -39,6 +44,8 @@ export default function Invoices({ user }) {
     }
   };
 
+  // 23101106-Automated Invoicing: the "Download PDF" button. `responseType: "blob"` is required
+  // because the server answers with a PDF file, not JSON.
   const downloadPDF = async (invoiceId, invoiceNumber) => {
     try {
       const response = await api.get(`/invoices/${invoiceId}/download`, {
@@ -72,6 +79,7 @@ export default function Invoices({ user }) {
         <div className="invoices-loading">Loading invoices...</div>
       ) : (
         <>
+          {/* 23101106-Automated Invoicing: the student's four summary cards (gross / commission / tax / net). */}
           {!isEmployer && summary && (
             <section className="invoices-summary">
               <div className="summary-card">
@@ -103,6 +111,8 @@ export default function Invoices({ user }) {
             </div>
           ) : (
             <div className="invoices-table-wrap">
+              {/* 23101106-Automated Invoicing: the invoice table. Adding a column = add a <th>
+                  here and the matching <td> in the body below. */}
               <table className="invoices-table">
                 <thead>
                   <tr>

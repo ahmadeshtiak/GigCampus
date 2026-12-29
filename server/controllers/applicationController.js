@@ -26,6 +26,9 @@ const gigDetails = {
   select: "title companyName location jobType workMode employerId currency",
 };
 
+// 23101106-Application Kanban Board — GET /api/applications. This feeds the whole board:
+// every application of the logged-in student, newest first, with the gig + employer name
+// joined in (populate) so each card can print the company and job title.
 // MODULE 2 / FEATURE 1: Load the signed-in student's applications for the Kanban board.
 const getStudentApplications = asyncHandler(async (req, res) => {
   const applications = await Application.find({ studentId: req.user.userId })
@@ -39,6 +42,8 @@ const getStudentApplications = asyncHandler(async (req, res) => {
   res.json({ applications });
 });
 
+// 23101106-Application Kanban Board — POST /api/applications. This is what puts a card into the
+// "Applied" column: a new Application document with status default "Applied".
 // MODULE 2 / FEATURE 1: Create a board card for a student applying to an open gig.
 const createApplication = asyncHandler(async (req, res) => {
   const gigId = req.body?.gigId;
@@ -339,6 +344,9 @@ const recalculateApplicationMatch = asyncHandler(async (req, res) => {
   res.json({ application });
 });
 
+// 23101106-Application Kanban Board — the ONLY place a card is moved between columns.
+// PATCH /api/applications/:id/status. It checks the status is in APPLICATION_STATUSES,
+// checks the caller owns the gig, then saves. A new column must exist in the model enum first.
 // MODULE 2 / FEATURE 1: Save an employer's status decision for the student's Kanban board.
 const updateApplicationStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;

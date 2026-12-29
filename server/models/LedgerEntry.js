@@ -1,3 +1,6 @@
+// 23101106-Automated Invoicing — the SECOND half of MODULE 3 / FEATURE 7: the student's
+// finalized earnings ledger line. One row = one released payment, with a receipt number and a
+// frozen snapshot of the buyer/seller details so an old receipt never changes later.
 const mongoose = require("mongoose");
 
 const ledgerEntrySchema = new mongoose.Schema(

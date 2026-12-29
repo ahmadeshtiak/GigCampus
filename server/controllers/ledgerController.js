@@ -230,6 +230,8 @@ const gatewayCallback = asyncHandler(async (req, res) => {
   res.json({ payment: result.payment, entry: result.entry, wallet: result.wallet });
 });
 
+// 23101106-Automated Invoicing: the student's finalized earnings ledger (GET /api/ledger/student).
+// One row per released payment, newest first.
 const getMyLedger = asyncHandler(async (req, res) => {
   const entries = await LedgerEntry.find({ studentId: req.user.userId })
     .populate("gigId", "title companyName")
@@ -238,6 +240,8 @@ const getMyLedger = asyncHandler(async (req, res) => {
   res.json({ entries });
 });
 
+// 23101106-Automated Invoicing: the SME's B2B payment receipts (GET /api/ledger/employer).
+// Same documents as above, seen from the buyer's side, with the student name added.
 const getEmployerReceipts = asyncHandler(async (req, res) => {
   const entries = await LedgerEntry.find({ employerId: req.user.userId })
     .populate("gigId", "title companyName")

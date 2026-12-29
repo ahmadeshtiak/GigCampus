@@ -1,3 +1,5 @@
+// 23101106-CV Builder — "Refine with AI": the Gemini rewrite that sits beside the LanguageTool
+// grammar check in the same CV toolbar.
 // MODULE 1 / FEATURE 1 (freemium, Student Pro): "Refine with AI".
 //
 // Rewrites an existing piece of CV text (professional summary, a project description, or any

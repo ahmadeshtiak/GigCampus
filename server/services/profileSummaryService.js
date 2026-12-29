@@ -1,3 +1,4 @@
+// 23101106-CV Builder — "Generate with AI": writes the Professional Summary from the CV fields.
 // MODULE 1 / FEATURE 1 (freemium, Student Pro): AI Profile Summary generator.
 //
 // Turns the structured CV a student already filled in into a short, recruiter-ready summary.

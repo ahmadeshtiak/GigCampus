@@ -1,3 +1,5 @@
+// 23101106-CV Builder — the template list the student picks from. To add a 5th template you add
+// one object here AND the matching id in server/constants/cvTemplates.js (both must match).
 // MODULE 1 / FEATURE 1 (freemium): CV template registry.
 // Ids must match server/constants/cvTemplates.js - the server is the authority on which
 // templates a plan may save and export, the client only mirrors it for the picker.

@@ -27,6 +27,7 @@ import LandingPage from "./LandingPage";
 import EmployerApp from "./features/gigs/EmployerApp"; // Feature 3: employer gig posting + AI Job Description Enhancer
 import SavedSearches from "./SavedSearches";  //Importing SavedSearches.jsx content into App.jsx / ((1. in short, allows App.jsx to display your Saved Searches page when someone visits the /saved-searches route)) [by-23101024]
 import GitHubPortfolio from "./GitHubPortfolio";
+// 23101106-CV Builder — the sidebar link is below and the route is "/cv-builder" further down.
 // MODULE 1 / FEATURE 1 (freemium): the CV Builder now lives in its own feature folder,
 // together with the Student Pro gates (AI summary, Check with AI, Refine with AI, templates).
 import CVBuilder from "./features/cv/CVBuilder";
@@ -109,7 +110,9 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           {/* MODULE 3 / FEATURE 5: released milestone payments are credited here. */}
           <NavLink to="/wallet" className="nav-item"><WalletIcon size={18} /> Wallet</NavLink>
           <NavLink to="/ledger" className="nav-item"><ListChecks size={18} /> Earnings ledger</NavLink>
+          {/* 23101106-Automated Invoicing: the Tax Receipts / Earnings Ledger page. */}
           <NavLink to="/invoices" className="nav-item"><Receipt size={18} /> Invoices</NavLink>
+          {/* 23101106-University Leaderboard: sidebar link to the public ranking page. */}
           <NavLink to="/leaderboard" className="nav-item"><Award size={18} /> University rankings</NavLink>
           <NavLink to="/certificates" className="nav-item"><Award size={18} /> Certificates</NavLink>
           <NavLink to="/profile" className="nav-item"><UserRound size={18} /> Profile</NavLink>
@@ -168,8 +171,10 @@ function DashboardLayout({ user, onLogout, onProfileUpdated }) { //updated to ta
           <Route path="/profile" element={<Profile user={user} onProfileUpdated={onProfileUpdated} />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/ledger" element={<Ledger user={user} />} />
+          {/* 23101106-Automated Invoicing: the one route serves both roles (see Invoices.jsx). */}
           <Route path="/invoices" element={<Invoices user={user} />} />
           <Route path="/certificates" element={<Certificates user={user} />} />
+          {/* 23101106-University Leaderboard */}
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/post-gig" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />

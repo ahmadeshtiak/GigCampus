@@ -4,6 +4,13 @@ import { ArrowUpRight, BriefcaseBusiness, Clock3, RefreshCw, Search } from "luci
 import api from "../../services/api";
 import "./applications.css";
 
+// 23101106-Application Kanban Board — MODULE 2 / FEATURE 1.
+// To add a 6th column (for example "Completed") you must change FOUR things, in this order:
+//   1. this STATUSES array              (client/src/features/applications/Applications.jsx)
+//   2. STATUS_HINTS below                (the one-line hint under each column title)
+//   3. APPLICATION_STATUSES in server/models/Application.js (the database enum)
+//   4. the colour rule in applications.css  (.status-completed)
+// Nothing else in the board code needs to change — the columns are built by mapping STATUSES.
 // MODULE 2 / FEATURE 1: Keep these labels aligned with the backend application status enum.
 const STATUSES = ["Applied", "Shortlisted", "Interviewing", "Hired", "Rejected"];
 const STATUS_HINTS = {
@@ -23,6 +30,8 @@ const formatDate = (date) => new Date(date).toLocaleDateString(undefined, {
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Something went wrong. Please try again.";
 
+// 23101106-Application Kanban Board: THE board component. It renders one <section> per status
+// and one <article class="application-card"> per application, so the columns are automatic.
 // MODULE 2 / FEATURE 1: Student dashboard board; refreshes statuses from the API.
 export function ApplicationBoard() {
   const [applications, setApplications] = useState([]);
@@ -110,6 +119,8 @@ export function ApplicationBoard() {
         </button>
       </div>
 
+      {/* 23101106-Application Kanban Board: the count strip above the board. Adding a status to
+          STATUSES adds a chip here automatically as well. */}
       <div className="application-summary" aria-label="Application status totals">
         {STATUSES.map((status) => (
           <div className={`application-summary-item status-${status.toLowerCase()}`} key={status}>
@@ -156,6 +167,7 @@ export function ApplicationBoard() {
       ) : filteredApplications.length === 0 ? (
         <div className="application-board-message">No applications match “{search}”.</div>
       ) : (
+        // 23101106-Application Kanban Board: the Kanban columns themselves.
         <div className="application-board" aria-label="Application Kanban board">
           {STATUSES.map((status) => {
             const columnApplications = filteredApplications.filter((application) => application.status === status);

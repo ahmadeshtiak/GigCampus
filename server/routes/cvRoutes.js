@@ -1,3 +1,6 @@
+// 23101106-CV Builder — the URL map for the CV feature. server.js mounts this file at /api/cv,
+// so router.post("/grammar-check") below becomes POST /api/cv/grammar-check.
+// ORDER MATTERS: fixed paths (/templates, /grammar-check) must stay ABOVE "/:userId".
 const express = require("express");
 const rateLimit = require("express-rate-limit");
 
@@ -53,13 +56,16 @@ const refineLimiter = rateLimit({
   message: { message: "You have reached today's AI refine limit. It resets in 24 hours." },
 });
 
+// 23101106-CV Builder: the three Student Pro endpoints. Each one is guarded by a per-account
+// daily rate limit and by requirePro(...) so the external API quota cannot be abused.
 // Fixed paths MUST stay above "/:userId".
 router.get("/templates", loadSubscription, getTemplates);
 router.post("/grammar-check", requirePro("grammar_rewrite"), grammarLimiter, checkGrammar);
 router.post("/summary", requirePro("ai_summary"), summaryLimiter, generateSummary);
 router.post("/refine", requirePro("ai_rewrite"), refineLimiter, refineCvText);
 
-// Free tier: the manual builder + a single basic template.
+// 23101106-CV Builder: the free tier — the manual builder + a single basic template.
+// POST /api/cv saves, GET /api/cv/:userId loads the form back.
 // Plan resolution happens inside saveCV so ownership errors still answer without a query.
 router.post("/", saveCV);
 router.get("/:userId", getCV);

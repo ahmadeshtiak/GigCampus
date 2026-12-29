@@ -1,3 +1,6 @@
+// 23101106-CV Builder — the MongoDB shape of one student's digital CV.
+// One document per user (userId is unique). Every field the form has lives here:
+// personalInfo, education[], skills[], projects[], customSections[] and template.
 const mongoose = require("mongoose");
 
 const educationSchema = new mongoose.Schema(
@@ -61,6 +64,7 @@ const cvSchema = new mongoose.Schema(
         content: { type: String, trim: true, maxlength: 5000 },
       },
     ],
+    // 23101106-CV Builder: which CV template the student selected (the dropdown -> preview skin).
     // MODULE 1 / FEATURE 1 (freemium): which CV template the student selected.
     // Free accounts are limited to non-premium templates (constants/cvTemplates.js).
     template: {

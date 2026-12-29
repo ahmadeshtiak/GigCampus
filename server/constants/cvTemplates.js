@@ -1,3 +1,6 @@
+// 23101106-CV Builder — SERVER copy of the template list. It must stay in sync with
+// client/src/features/cv/cvTemplates.js: the server copy is what rejects an unknown or
+// locked template (saveCV) and what the /api/cv/templates endpoint returns.
 // MODULE 1 / FEATURE 1 (freemium): CV template catalogue.
 // `free` templates are available to every account; `premium` templates require Student Pro.
 // The ids here MUST match client/src/features/cv/cvTemplates.js so the preview the student

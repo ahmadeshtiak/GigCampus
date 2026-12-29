@@ -317,6 +317,8 @@ const updateMilestoneStatus = asyncHandler(async (req, res) => {
         release = await releasePaymentAutomatically(payment);
       }
 
+      // 23101106-Automated Invoicing: THIS is the trigger line for MODULE 3 / FEATURE 7.
+      // Approving a milestone -> payment released -> tax receipt/invoice row created here.
       // 3. Invoice for the same stage (existing behaviour), for the amount actually released.
       try {
         await createInvoiceForMilestone(updatedMilestone, { grossAmount: release?.payment?.amount });

@@ -1,3 +1,7 @@
+// 23101106-University Leaderboard — the public University Talent Analytics page.
+// It is registered as a route in four places in client/src/App.jsx (signed out, student,
+// employer, admin) so anybody can open /leaderboard.
+// One GET to /api/leaderboard fills the whole table; the server does all the ranking.
 import { useEffect, useState } from "react";
 import { Award, Medal, RefreshCw } from "lucide-react";
 import api from "../../services/api";
@@ -10,6 +14,7 @@ export default function Leaderboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // 23101106-University Leaderboard: the ONLY data fetch of the page.
   useEffect(() => {
     api.get("/leaderboard")
       .then(({ data }) => setRows(data.leaderboard))
@@ -29,6 +34,9 @@ export default function Leaderboard() {
         : rows.length === 0 ? <div className="leaderboard-empty">No university activity to rank yet. Rankings will appear as students earn on GigCampus.</div>
           : <div className="leaderboard-table-wrap">
             <table className="leaderboard-table">
+              {/* 23101106-University Leaderboard: table headers. Add a column by adding a <th>
+                  here, then a matching <td> in the map below — and compute it in
+                  server/controllers/leaderboardController.js. */}
               <thead><tr><th>Rank</th><th>University</th><th>Student earnings</th><th>Average rating</th><th>Active students</th></tr></thead>
               <tbody>{rows.map((row) => (
                 <tr key={row.university}>

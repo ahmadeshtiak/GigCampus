@@ -1,3 +1,5 @@
+// 23101106-CV Builder — the printable CV (this is the "downloadable profile" part of the
+// requirement). react-to-print turns this exact component into the PDF the student downloads.
 // MODULE 1 / FEATURE 1 (freemium): the printable CV. One markup, four template skins
 // (see cv-pro.css `.cv-preview.template-*`), so what the student previews is exactly what
 // the PDF export prints.

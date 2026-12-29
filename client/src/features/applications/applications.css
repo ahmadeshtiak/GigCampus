@@ -1,3 +1,6 @@
+/* 23101106-Application Kanban Board — styling for the student Kanban board.
+   When you add a 6th column you MUST also change `repeat(5, ...)` below to `repeat(6, ...)`
+   and add a `.status-<newstatus>` colour rule (see the .status-applied block further down). */
 .applications-page {
   max-width: 1440px;
 }
@@ -110,6 +113,8 @@
 }
 
 .application-board {
+  /* 23101106-Application Kanban Board: one grid track per column. 5 columns = repeat(5, ...).
+     Add a status -> change 5 to 6 here. */
   /* MODULE 2 / FEATURE 1: Keep Kanban columns readable on narrow screens with horizontal scrolling. */
   display: grid;
   grid-template-columns: repeat(5, minmax(220px, 1fr));

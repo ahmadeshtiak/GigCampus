@@ -1,3 +1,7 @@
+// 23101106-Automated Invoicing — the Earnings Ledger page (MODULE 3 / FEATURE 7).
+// Same dual-role idea as Invoices.jsx: the employer sees "Payment receipts", the student sees
+// "Earnings ledger". The receipt dialog at the bottom is the printable receipt; it uses
+// window.print() instead of a server-generated PDF (that PDF lives in Invoices.jsx).
 import { useEffect, useState } from "react";
 import { Check, Download, FileText } from "lucide-react";
 import api from "../../services/api";
@@ -17,6 +21,8 @@ export default function Ledger({ user }) {
   const [confirmingId, setConfirmingId] = useState("");
   const isEmployer = user?.role === "employer";
 
+  // 23101106-Automated Invoicing: loads the ledger rows (and, for a student, the payments that
+  // are still waiting for the student's "Confirm receipt" click).
   useEffect(() => {
     Promise.all([
       api.get(isEmployer ? "/ledger/employer" : "/ledger/student"),
@@ -95,6 +101,7 @@ export default function Ledger({ user }) {
         </section>
       )}
       {entries.length === 0 ? <div className="ledger-empty"><FileText size={25} /><p>No released payments yet.</p></div>
+        // 23101106-Automated Invoicing: the ledger table. "Record" opens the receipt dialog.
         : <div className="ledger-table-wrap"><table className="ledger-table">
           <thead><tr><th>Receipt</th><th>Gig / work</th><th>{isEmployer ? "Student" : "Released by"}</th><th>Date</th><th>Amount</th><th>Record</th></tr></thead>
           <tbody>{entries.map((entry) => (
@@ -120,6 +127,8 @@ export default function Ledger({ user }) {
         </form>
       </div>}
 
+      {/* 23101106-Automated Invoicing: the printable receipt. Every <dt>/<dd> pair is one line
+          on the receipt — add a pair here to show a new field. */}
       {selected && <div className="ledger-dialog-backdrop receipt-backdrop" role="presentation">
         <div className="ledger-dialog receipt-document">
           <div className="receipt-head"><div><p className="eyebrow">GigCampus · Payment receipt</p><h2>{selected.receiptNumber}</h2></div><button className="button secondary receipt-print-button" onClick={() => window.print()}><Download size={15} /> Download / Print</button></div>

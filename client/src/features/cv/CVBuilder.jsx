@@ -1,9 +1,14 @@
-// MODULE 1 / FEATURE 1 (freemium): Dynamic CV Builder.
+// 23101106-CV Builder — MODULE 1 / FEATURE 1 (freemium): Dynamic CV Builder.
+// This is the whole screen a student fills in (education, skills, projects, custom sections)
+// and the only place the "Check with AI" (LanguageTool grammar) buttons are wired up.
 //
 // Free tier   : the manual form builder + one basic template + PDF export.
 // Student Pro : AI profile summary (Gemini), "Check with AI" (LanguageTool grammar & tone),
 //               "Refine with AI" (Gemini rewrite of the summary / project / section text),
 //               and the premium CV templates.
+//
+// 23101106-CV Builder: the state below (cv, skillInput, status, panel) is the single source of
+// truth for the form. `panel` holds whatever the AI / grammar panel is showing right now.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
@@ -267,6 +272,9 @@ export default function CVBuilder({ user, onUserUpdated }) {
     }
   };
 
+  // 23101106-CV Builder — "Check with AI". Sends the text of ONE field to POST /api/cv/grammar-check.
+  // The server then calls LanguageTool and returns { matches, correctedText, tone, issues }.
+  // To add a new AI action, copy this function and point it at a new endpoint.
   // ---- Student Pro: "Check with AI" (LanguageTool grammar & tone) -------------------------
   const checkWithAi = async (target) => {
     const text = readTarget(target);
@@ -347,6 +355,8 @@ export default function CVBuilder({ user, onUserUpdated }) {
     else generateSummary();
   };
 
+  // 23101106-CV Builder — SAVE. Sends the whole form to POST /api/cv, which is the only place
+  // the CV is written into MongoDB (model: server/models/CV.js).
   // ---- Persistence -----------------------------------------------------------------------
   const saveCV = async () => {
     if (!userId) {
@@ -481,6 +491,8 @@ export default function CVBuilder({ user, onUserUpdated }) {
                 )}
               </label>
 
+              {/* 23101106-CV Builder: the AI toolbar (Generate / Check / Refine). This is the
+                  visible entry point for the external LanguageTool grammar check. */}
               <div className="cv-ai-toolbar full-width">
                 <div className="cv-ai-toolbar-row">
                   <label className="cv-inline-field">Target role
@@ -519,6 +531,7 @@ export default function CVBuilder({ user, onUserUpdated }) {
             </div>
           </details>
 
+          {/* 23101106-CV Builder: education rows — the "education" array of the CV document. */}
           <details open>
             <summary>Education</summary>
             {cv.education.map((item, index) => (
@@ -566,6 +579,7 @@ export default function CVBuilder({ user, onUserUpdated }) {
             </button>
           </details>
 
+          {/* 23101106-CV Builder: skills array (string list, used later by the ATS match). */}
           <details open>
             <summary>Skills</summary>
             <div className="skill-entry">
@@ -596,6 +610,7 @@ export default function CVBuilder({ user, onUserUpdated }) {
             </div>
           </details>
 
+          {/* 23101106-CV Builder: projects array — each one has its own Check / Refine buttons. */}
           <details open>
             <summary>Projects</summary>
             {cv.projects.map((item, index) => (

@@ -1,3 +1,5 @@
+// 23101106-CV Builder — the panel that shows LanguageTool grammar matches + "Refine with AI"
+// output and lets the student Accept / apply one suggestion at a time.
 // MODULE 1 / FEATURE 1 (Student Pro): result panel for the two AI buttons.
 //   kind="check"   -> LanguageTool grammar/tone report          (Check with AI)
 //   kind="refine"  -> Gemini rewrite of a summary/description   (Refine with AI)

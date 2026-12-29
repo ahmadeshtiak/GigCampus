@@ -1,3 +1,8 @@
+// 23101106-Automated Invoicing — MODULE 3 / FEATURE 7. The invoice engine. Three jobs:
+//   generateInvoiceNumber  -> builds "INV-2026-0001"
+//   createInvoiceForMilestone -> makes the MongoDB Invoice row when a milestone payment releases
+//   generateInvoicePDF     -> draws the downloadable A4 tax receipt with pdfkit
+// Everything about the money (commission %, the layout of the PDF) is in this one file.
 const PDFDocument = require("pdfkit");
 const Invoice = require("../models/Invoice");
 const Milestone = require("../models/Milestone");
@@ -5,6 +10,8 @@ const Gig = require("../models/Gig");
 const User = require("../models/User");
 const LedgerEntry = require("../models/LedgerEntry");
 
+// 23101106-Automated Invoicing: change this ONE number to change the platform's cut everywhere
+// on the invoice page (gross 1000 -> commission 100 -> net 900).
 // Platform commission rate (10% by default, can be configured)
 const PLATFORM_COMMISSION_RATE = 0.10;
 
@@ -18,6 +25,8 @@ async function generateInvoiceNumber() {
   return `INV-${year}-${sequence}`;
 }
 
+// 23101106-Automated Invoicing: called from milestoneController when an employer approves a
+// milestone (the payment release). This is the moment the tax receipt is born.
 // Create invoice for a milestone payment
 async function createInvoiceForMilestone(milestone, { grossAmount: releasedGross } = {}) {
   const gig = await Gig.findById(milestone.gigId).select("title currency");
@@ -60,6 +69,8 @@ async function createInvoiceForMilestone(milestone, { grossAmount: releasedGross
   return invoice;
 }
 
+// 23101106-Automated Invoicing: the PDF itself. Each doc.text(...) line is ONE line on the paper,
+// so to add a new field to the receipt you copy one of these lines and change the y coordinate.
 // Generate PDF invoice
 async function generateInvoicePDF(invoice) {
   const doc = new PDFDocument({ margin: 50, size: "A4" });

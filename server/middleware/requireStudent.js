@@ -1,3 +1,4 @@
+// 23101106-Application Kanban Board — the gate in front of the student board endpoints.
 // MODULE 2 / FEATURE 1: Keep student application lists and submissions limited to student accounts.
 const requireStudent = (req, res, next) => {
   if (req.user?.role !== "student") {

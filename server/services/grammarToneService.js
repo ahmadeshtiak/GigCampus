@@ -1,3 +1,7 @@
+// 23101106-CV Builder — the EXTERNAL AI grammar & spelling checker.
+// This is the file that actually talks to LanguageTool over HTTP (checkWithLanguageTool).
+// Things to tweak live: WEAK_PHRASES (auto-rewrite rules), BUZZWORDS, CASUAL_MARKERS (reported
+// only), and the tone labels at the bottom of analyzeTone().
 // MODULE 1 / FEATURE 1 (freemium, Student Pro): LanguageTool grammar + tone rewrite.
 //
 // Two independent halves so the feature still works when the external API is down:
@@ -70,6 +74,8 @@ const countWords = (text) =>
 
 // ---------------------------------------------------------------- LanguageTool
 
+// 23101106-CV Builder: the ONE place the external LanguageTool API is called.
+// Change LANGUAGETOOL_URL (or the env var) to switch the grammar provider.
 // Calls LanguageTool. Returns { matches, available }. A network failure is reported instead of
 // thrown so the tone half of the feature keeps working for paying students.
 async function checkWithLanguageTool(text, { language = "en-US", poster } = {}) {
@@ -247,6 +253,11 @@ function analyzeTone(text) {
 
 // ---------------------------------------------------------------- Public API
 
+// 23101106-CV Builder: the full "Check with AI" pipeline, in order:
+//   1. applyWeakPhraseRewrites  -> local wordy/filler cleanup
+//   2. checkWithLanguageTool    -> external API matches
+//   3. applyLanguageToolMatches -> apply the safest fixes
+//   4. analyzeTone              -> score + label reported to the student
 // Full paid pipeline: LanguageTool matches + a rewritten version + tone report.
 async function rewriteText(text, { language = "en-US", poster } = {}) {
   const source = String(text || "");
