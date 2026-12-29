@@ -1,6 +1,6 @@
 // MODULE 3 / FEATURE 3
 // Contract Creation, Editing and Review Controller [23101024]
-
+//Limit Project Title to 100 characters src-features-contracts-jsx + backend - server-controllers-contractcontrollers.js + server-models-contacts
 const { z } = require("zod");
 
 const Contract = require("../models/Contract");
@@ -44,9 +44,9 @@ const dateSchema = z.string()
 
 // Defines the fields that an employer is allowed to edit.
 const contractFields = z.object({
-  projectTitle: z.string().trim().min(1).max(200),
-
-  projectDetails: z.string().trim().min(1).max(20000),
+  projectTitle: z.string().trim().min(1).max(200), //Limit Project Title to 100 characters 2
+  //projectLocation: z.string().trim().max(200).default(""), // //Add Project Location field 5
+  projectDetails: z.string().trim().min(1).max(20000), 
 
   totalAmountMinor: amountSchema,
 
@@ -60,6 +60,7 @@ const contractFields = z.object({
     z.object({
       title: z.string().trim().min(1).max(200),
       dueDate: dateSchema,
+      //note: z.string().trim().max(200).default(""), ////add a new field in payment 6
       amountMinor: amountSchema,
     }).strict()
   ).max(50).default([]),
