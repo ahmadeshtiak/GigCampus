@@ -1,4 +1,6 @@
 //front end files saved searches - F4-M1
+//clear form - sorting - email notifications
+//sorting button
 import React, { useEffect, useState } from "react";
 import api from "./services/api"; // Imports the existing Axios API configuration which automatically attaches the logged-in user's JWT authentication token to requests [by -23101024]
 
@@ -210,7 +212,7 @@ function SavedSearches() {
   // Handles changes made to the saved search form inputs [by -23101024]
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-
+   // sort serches code - combine them setSearches(prev => [...prev].reverse())
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
@@ -554,7 +556,8 @@ function SavedSearches() {
                 : "Save Search"}
           </button>
 
-          {/* Cancel from update buttoon*/}
+          {/* Cancel/Clear from update button*/}
+          {/*!editingId to clear form*/}
           {editingId && (
             <button
               type="button"
@@ -565,10 +568,10 @@ function SavedSearches() {
                 color: "#334155",
               }}
             >
-              Cancel
+              Cancel {/* display text*/}
             </button>
           )}
-          {/* Cancel buttoon ends*/}
+          {/* Cancel/Clear buttoon ends*/}
           
            
 
@@ -577,7 +580,10 @@ function SavedSearches() {
 
       {/* Displays all saved searches belonging to the currently authenticated student [by -23101024] */}
       <div style={styles.card}>
-        <h2>Your Saved Searches ({searches.length})</h2>
+        <h2>Your Saved Searches ({searches.length})</h2> {/* Your saved seraches text*/}
+        {/* sort button here*/}
+  
+              
 
         {loading ? (
           <p>Loading saved searches...</p>
@@ -656,16 +662,23 @@ function SavedSearches() {
               </button>
 
               {/* Allows the user to delete an existing saved search from MongoDB [by -23101024] */}
+              {/* delete button*/}
+              {/* default button*/}
+              {/* copy sort button from here*/}
+              {/* {/* Delete button: removes the selected saved search from MongoDB [by -23101024] */}
+
               <button
-                onClick={() => handleDelete(search._id)}
+                onClick={() => handleDelete(search._id)} /* code for sort setSearches(prev => [...prev].reverse()) */
                 style={{
                   ...styles.button,
                   background: "#dc2626",
                   color: "white",
                 }}
               >
-                Delete
+                Delete {/* what txt shows on frontend website*/}
               </button>
+              {/* delete button end here*/}
+
             </div>
           ))
         )}
