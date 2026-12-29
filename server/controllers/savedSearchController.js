@@ -1,3 +1,5 @@
+//saved serach backend files
+//sorting create with button
 const SavedSearch = require("../models/SavedSearch");
 const User = require("../models/User");
 
@@ -44,10 +46,11 @@ const createSavedSearch = async (req, res) => {
 const getSavedSearches = async (req, res) => {
   try {
     const userId = req.user.userId;
+    // Saved search backend controller: create, read, update, and delete.
+    const searches = await SavedSearch.find({ userId }) 
+      .sort({ createdAt: -1 }); // Sort saved searches by creation date: -1 newest first, 1 oldest first. // Sort by date: -1 newest first, 1 oldest first.
 
-    const searches = await SavedSearch.find({ userId })
-      .sort({ createdAt: -1 });
-
+    
     res.status(200).json({
       count: searches.length,
       savedSearches: searches,

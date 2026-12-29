@@ -1,4 +1,5 @@
 //saved searches backend files - database - F4-M1
+//email notifications
 const mongoose = require("mongoose");
 
 const searchCriteriaSchema = new mongoose.Schema(
