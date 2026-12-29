@@ -1,3 +1,9 @@
+//m2-f2
+//Add a new field 1 m2-f2- Add Minimum ATS Score field - src-features-applic-lib + src-feature-applications-Employerapplications.jsx
+/*  change color ats score - f2-m2 */
+//Display ATS Matched Skills Count -f2-m2
+//sort by ats score
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GraduationCap, Lock, RefreshCw, Search, Sparkles, Star, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -35,7 +41,10 @@ const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Something went wrong. Please try again.";
 
 const isScore = (value) => typeof value === "number" && Number.isFinite(value);
-const scoreTone = (score) => (score >= 75 ? "high" : score >= 50 ? "mid" : "low");
+
+// ATS match score color thresholds // change color ats
+const scoreTone = (score) => (score >= 75 ? "high" : score >= 50 ? "mid" : "low"); //change score - color changes
+
 
 function RatingStars({ value, onRate, disabled }) {
   return (
@@ -132,8 +141,17 @@ function ApplicantCard({
           <p className="ek-summary">{application.matchSummary}</p>
         )}
         <p>{application.matchExplanation || "No matching explanation available."}</p>
+        
+        {/* Matched skills */}
         <p><strong>Matched:</strong> {application.matchedSkills?.length ? application.matchedSkills.join(", ") : "None"}</p>
+        
+        {/* Missing skills */}        
         <p><strong>Missing:</strong> {application.missingSkills?.length ? application.missingSkills.join(", ") : "None"}</p>
+        
+        {/* Display ATS Matched Skills Count */}
+        {/* Matched skills count */}
+        {/* <p><strong>Matched:</strong> {application.matchedSkills?.length || 0} </p> */} 
+        
         {keywordTotal > 0 && (
           <p className="ek-muted">Keyword tag overlap: {keywordCount} of {keywordTotal}.</p>
         )}
@@ -383,10 +401,48 @@ export default function EmployerApplications() {
               </select>
             </label>
 
-            <label className="ek-field">
+            <label className="ek-field"> 
               <span>Applied from</span>
               <input type="date" value={filters.from} max={filters.to || undefined} onChange={(event) => setFilter("from", event.target.value)} />
             </label>
+            
+
+
+            {/* add a new field 2 m2-f2*/}
+            {/* Minimum ATS Score filter - Add Minimum ATS Score field */}
+            {/* <label className="ek-field">
+              <span>Minimum ATS Score</span>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={filters.minScore}
+                onChange={(event) => setFilter("minScore", event.target.value)}
+              />
+            </label>
+            */}
+
+            {/* add a new field 2 m2-f2*/}
+            {/* Add Hired Applicants Filter 2 / add applicant filter 2*/}
+            {/* Status filter dropdown */}
+            {/* Status field dropdown - Status filter dropdown */}
+            {/*<option value="Hired">Hired</option> - for only Hired */}
+            {/* {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)} - for all */}
+            
+            {/*
+            <label className="ek-field">
+              <span>Status</span>
+              <select
+              value={filters.status}
+              onChange={(event) => setFilter("status", event.target.value)}
+            >
+            <option value="">All applicants</option>
+            <option value="Hired">Hired</option> 
+            {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)} 
+            </select>
+            </label>
+            */} 
+
 
             <label className="ek-field">
               <span>Applied to</span>

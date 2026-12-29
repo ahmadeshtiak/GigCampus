@@ -1,4 +1,6 @@
-
+///ATS match score calculation
+//Change ATS summary maximum length - server-services-atsmatchingservice   -  server-modes-applications.js
+//Manual Summary
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 // Keeps a text to at most two sentences / 600 characters (the SME Pro summary contract).
@@ -10,7 +12,7 @@ function twoSentences(text) {
   // Join with a single space: the source sentences already carry their own punctuation.
   const summary = parts.slice(0, 2).join(" ").replace(/\s+/g, " ").trim();
 
-  return summary.slice(0, 600);
+  return summary.slice(0, 600); //Change ATS summary maximum length 1 by character limit then create new rule in ai promot part
 }
 
 // ============================================================
@@ -50,10 +52,12 @@ function calculateFallbackMatch(studentProfile, jobRequirements, reason) {
   const missingSkills = requiredSkills.filter(
     (required) => !matchedSkills.includes(required)
   );
-
+  
+  //// Calculates ats matched math - ats score calculation
   const matchScore = requiredSkills.length
-    ? Math.round((matchedSkills.length / requiredSkills.length) * 100)
+    ? Math.round((matchedSkills.length / requiredSkills.length) * 100) //Math.Floor for decimal
     : 0;
+
 
   return {
     matchScore,
@@ -61,7 +65,7 @@ function calculateFallbackMatch(studentProfile, jobRequirements, reason) {
       `Local skill matching was used because AI was unavailable. ` +
       `The student matches ${matchedSkills.length} of ${requiredSkills.length} required skills. ` +
       `Projects and education are available in the CV for employer review.`,
-    matchSummary: twoSentences(
+    matchSummary: twoSentences( //Manuallt Summary Code
       `The candidate covers ${matchedSkills.length} of ${requiredSkills.length} required skills. ` +
       `Review the CV for project evidence${missingSkills.length ? ` of the missing skills (${missingSkills.slice(0, 3).join(", ")})` : ""}.`
     ),
@@ -141,7 +145,7 @@ Return ONLY valid JSON in this structure:
 }
 
 RULES:
-- Score must be an integer from 0 to 100.
+- Score must be an integer from 0 to 100. 
 - Only count skills supported by the student's CV.
 - Do not invent qualifications.
 - Keep explanations under 50 words.

@@ -1,6 +1,8 @@
 /* 23101106-Application Kanban Board — styling for the student Kanban board.
    When you add a 6th column you MUST also change `repeat(5, ...)` below to `repeat(6, ...)`
    and add a `.status-<newstatus>` colour rule (see the .status-applied block further down). */
+
+
 .applications-page {
   max-width: 1440px;
 }
