@@ -1,4 +1,4 @@
-
+//Change ATS summary maximum length 2
 const mongoose = require("mongoose");
 
 // 23101106-Application Kanban Board — the DATABASE half of the Kanban columns.
@@ -86,7 +86,8 @@ const applicationSchema = new mongoose.Schema(
     keywordOverlapTotal: { type: Number, default: 0 },
 
     // Two-sentence candidate summary written by the LLM (SME Pro only).
-    matchSummary: { type: String, default: "", maxlength: 600 },
+    matchSummary: { type: String, default: "", maxlength: 600 }, ////Change ATS summary maximum length 2
+
 
     // ---- Module 2 / Feature 3: Employer dashboard ----
 

@@ -1,6 +1,5 @@
 /* MODULE 2 / FEATURE 3: Employer hiring dashboard. Every selector is prefixed .ek- so it cannot
-   affect other features. Colors reuse the employer shell's --gc-* tokens, with fallbacks. */
-
+affect other features. Colors reuse the employer shell's --gc-* tokens, with fallbacks. */
 .ek-page {
   --ek-ink: var(--gc-ink, #14284b);
   --ek-muted: var(--gc-muted, #6b7a99);
