@@ -1,6 +1,9 @@
 // MODULE 3 / FEATURE 3
 // Digital Contract Management Interface [23101024]
-
+//F3 & F4 - M3
+//Limit Project Title to 100 characters src-features-contracts-jsx + backend - server-controllers-contractcontrollers.js + server-models-contacts
+//add new field 1 - Add Project Location field 1-4 + database server-models-contract.js +pdf server-services-contractpdfservice
+//add a new field in payment
 import {
   useCallback,
   useEffect,
@@ -30,6 +33,7 @@ import "./contracts.css";
 function emptyForm() {
   return {
     projectTitle: "",
+    //projectLocation: "", //Add Project Location field 1 //
     projectDetails: "",
     amount: "",
     deadline: "",
@@ -80,6 +84,8 @@ function contractToForm(contract) {
   return {
     projectTitle: contract.projectTitle,
 
+    //projectLocation: contract.projectLocation || "", //Add Project Location field 2
+
     projectDetails: contract.projectDetails,
 
     amount: fromMinor(contract.totalAmountMinor),
@@ -95,6 +101,8 @@ function contractToForm(contract) {
 
       dueDate: dateValue(payment.dueDate),
 
+      //note: payment.note || "", ////add a new field in payment 2
+
       amount: fromMinor(payment.amountMinor),
     })),
   };
@@ -107,6 +115,8 @@ function formToPayload(form) {
 
     projectDetails: form.projectDetails.trim(),
 
+    //projectLocation: form.projectLocation.trim(), //Add Project Location field 3
+
     totalAmountMinor: toMinor(form.amount),
 
     currency: "BDT",
@@ -118,6 +128,8 @@ function formToPayload(form) {
     paymentSchedule: form.paymentSchedule.map(
       (payment) => ({
         title: payment.title.trim(),
+
+        //note: payment.note.trim(), ////add a new field in payment 3
 
         dueDate: payment.dueDate,
 
@@ -477,6 +489,8 @@ export default function Contracts({ user }) {
 
         {
           title: "",
+
+          //note: "", ////add a new field in payment 2
 
           dueDate: previous.deadline,
 
@@ -996,7 +1010,7 @@ export default function Contracts({ user }) {
 
                     <input
                       required
-                      maxLength={200}
+                      maxLength={200} //Limit Project Title to 100 characters 1
                       value={form.projectTitle}
 
                       onChange={(event) =>
@@ -1007,6 +1021,21 @@ export default function Contracts({ user }) {
                       }
                     />
                   </label>
+                  
+                  {/* Add Project Location field 4 */}
+                  {/* Project Location input */}
+                  {/*
+                  <label>
+                      Project Location
+                      <input
+                      maxLength={200}
+                      value={form.projectLocation}
+                      onChange={(event) =>
+                      updateField("projectLocation", event.target.value)
+                      }
+                    />
+                  </label>
+                  */}
 
                   <label>
                     Project description and deliverables
@@ -1130,6 +1159,22 @@ export default function Contracts({ user }) {
                             }
                           />
                         </label>
+
+                        {/* Payment Note input */}
+                        {/*//add a new field in payment 4 */}
+                        {/*
+                        <label>
+                            Payment Note
+                              <input
+                              maxLength={200}
+                              value={payment.note}
+                              onChange={(event) =>
+                              updatePayment(index, "note", event.target.value)
+                            }
+                          />
+                        </label>
+                        */}
+                        
 
                         <label>
                           Due date

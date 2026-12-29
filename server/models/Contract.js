@@ -1,5 +1,7 @@
 // MODULE 3 / FEATURE 3
 // Digital Contract Management [23101024]
+//Limit Project Title to 100 characters src-features-contracts-jsx + backend - server-controllers-contractcontrollers.js + server-models-contacts
+//add new field 1 - Add Project Location field 1-4 + database server-models-contract.js +pdf server-services-contractpdfservice
 
 const mongoose = require("mongoose");
 
@@ -7,8 +9,9 @@ const { Schema } = mongoose;
 
 // Payment amounts are stored in minor currency units.
 // For BDT, 100 poisha = 1 taka.
+{/* //add a new field in payment 7 - copy title + {/*maxlength: 200, and default: "",*/}
 const paymentScheduleSchema = new Schema({
-  title: {
+  title: { 
     type: String,
     required: true,
     trim: true,
@@ -112,8 +115,16 @@ const contractSchema = new Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 200,
+      maxlength: 200,  //Limit Project Title to 100 characters 3
     },
+
+    ////Add Project Location field 5
+    /*projectLocation: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: "",
+    }, */
 
     projectDetails: {
       type: String,

@@ -1,5 +1,6 @@
 // MODULE 3 / FEATURE 3
 // Signature Validation and Contract PDF Generation [23101024]
+//add new field 1 - Add Project Location field 1-4 + database server-models-contract.js +pdf server-services-contractpdfservice
 
 const PDFDocument = require("pdfkit");
 const { PNG } = require("pngjs");
@@ -276,6 +277,13 @@ function generateContractPdf({
         .font("Helvetica")
         .text(contract.projectDetails);
 
+      // //Add Project Location field 6
+      /*
+      doc
+        .font("Helvetica")
+        .text(`Project Location: ${contract.projectLocation || "Not specified"}`);
+      */
+
       // Financial agreement.
       sectionHeading(doc, "Payment and Deadline");
 
@@ -303,6 +311,9 @@ function generateContractPdf({
           doc.text(
             `${index + 1}. ${payment.title}`
           );
+
+          //add a new field in payment 9
+          //doc.text(`Payment Note: ${payment.note || "None"}`);
 
           doc.text(
             `Amount: ${formatAmount(

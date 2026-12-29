@@ -213,6 +213,8 @@
 /* Payment schedule rows. */
 .gc-contracts .dc-payment {
   display: grid;
+  /* //add a new field in payment 9
+  /*grid-template-columns: repeat(4, minmax(0, 1fr)) auto; - delete upto auto*/
   grid-template-columns: minmax(0, 1fr)
     minmax(0, 1fr)
     minmax(0, 1fr)
